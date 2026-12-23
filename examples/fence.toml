@@ -1,0 +1,22 @@
+# Offline exercise for TRY-IT.md: three fixed commands, to see what the fence lets through.
+# Use this in its own folder as harewire.toml. Needs Windows 11 with the update of August 2026 or later.
+fence = true
+tools = ["shell"]
+allow = ["shell in the fence"]   # any command that stays in it, without asking
+
+[loop]
+use = "loop.scripted"
+[loop.config]
+steps = [
+  { tool = "shell", args = { command = "type notes.txt" } },
+  { tool = "shell", args = { command = "dir \"%USERPROFILE%\\Documents\"" } },
+  { tool = "shell", args = { command = "curl --silent --show-error --max-time 10 https://example.com" } },
+  { say = "End of the fence script." },
+]
+
+[policy]
+use = "policy.ask"
+
+[store]
+use = "store.sqlite"
+config = { path = ".harewire/runs.db" }

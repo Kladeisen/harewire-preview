@@ -1,0 +1,15 @@
+"log 45 minutes on acme", done by the model: 3 requests to the model, about 3.2k tokens
+"log 90 minutes on acme" with the provider switched off: exit 0, 0 requests, the whole run took 240 ms
+"new post about old bikes" with the provider switched off: exit 0, 0 requests, the whole run took 279 ms
+"log two hours on acme": habit is not sure and leaves it to the model: 3 requests to the model, about 3.2k tokens
+the same chore ten times:
+  without habit: 30 requests to the model, about 32.5k tokens
+  with habit: 6 requests to the model, about 6.4k tokens
+  the file is the same, byte for byte
+it adds 0 bytes to a request to the model, which is the same, byte for byte
+a short run that the model does takes 346 ms with it and 767 ms without (middle one of seven)
+after "habit forget all", and after its lines were taken out:
+  files in the project that would not be there without it: none
+  files outside the project: none
+  in harewire's own list of what you agreed to: nothing
+made-up chores, 120,000 requests: right 86.26 %, unsure 9.92 %, model 3.81 %, wrong 0.02 %

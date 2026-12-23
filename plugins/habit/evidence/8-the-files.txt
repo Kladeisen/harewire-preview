@@ -1,0 +1,16 @@
+### hours.csv
+date,minutes,customer
+2026-11-30,60,acme
+2026-12-23,45,acme
+2026-12-23,30,beta gmbh
+2026-12-23,90,acme
+2026-12-23,120,acme
+2026-12-23,15,acme
+
+### posts/index.md
+# Posts
+
+- [Old bikes](2026-12-23-old-bikes.md)
+- [Blue doors](2026-12-23-blue-doors.md)
+- [Winter tires](2026-12-23-winter-tires.md)
+- [Hello](2026-11-02-hello.md)

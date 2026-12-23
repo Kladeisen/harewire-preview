@@ -1,0 +1,22 @@
+# Offline alternative for TRY-IT.md. Plays the same fixed answer to every request.
+# Use this in its own folder as harewire.toml.
+tools = ["file.read", "file.write", "shell"]
+
+[loop]
+use = "loop.scripted"
+[loop.config]
+steps = [
+  { tool = "file.write", args = { path = "pack.txt", content = "map\ntorch\n" } },
+  { say = "End of the packing script." },
+]
+
+[policy]
+use = "policy.ask"
+
+[store]
+use = "store.sqlite"
+config = { path = ".harewire/runs.db" }
+
+[snapshot]
+use = "snapshot.local"
+config = { path = ".harewire/files.db" }

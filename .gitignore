@@ -1,0 +1,12 @@
+.toolchain/
+.local/
+.home/
+/bin/
+/tests/plugins/work/
+target/
+node_modules/
+__pycache__/
+*.db
+*.db-shm
+*.db-wal
+examples/workspace/

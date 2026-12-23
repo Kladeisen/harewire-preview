@@ -1,0 +1,30 @@
+# pi's real agent loop with pi's own scripted provider: no key, no network.
+
+[loop]
+use = "loop.pi"
+command = ["node", "--permission", "--allow-fs-read=../adapters/pi", "../adapters/pi/loop-pi.mjs"]
+[loop.config]
+provider = "faux"
+script = [
+  { say = "I'll write the file first.", calls = [
+    { tool = "file_write", args = { path = "hello.txt", content = "Hello from Harewire" } } ] },
+  { calls = [ { tool = "shell", args = { command = "whoami" } } ] },
+  { say = "I wrote hello.txt. The shell command was denied." },
+]
+
+[policy]
+use = "policy.grants"
+
+[store]
+use = "store.sqlite"
+[store.config]
+path = "harewire.db"
+
+[[tool]]
+use = "file.read"
+
+[[tool]]
+use = "file.write"
+
+[[tool]]
+use = "shell"

@@ -1,0 +1,18 @@
+> harewire "log 90 minutes on acme"
+
+  ✓ file.read hours.csv  5 lines
+  ✓ file.edit hours.csv  changed 1 place in hours.csv
+
+  finished, not checked  1 step · 0.1 s
+  files: hours.csv
+  Say more: harewire chat 7 "…"
+
+--- the answer
+Done without a model, the way it was done before (habit 1).
+
+hours.csv
+  + 2026-12-23,90,acme
+
+Not what you wanted? harewire undo last, and ask again. Then the model does it.
+
+--- exit 0

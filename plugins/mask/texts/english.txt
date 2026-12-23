@@ -1,0 +1,464 @@
+=== en-11/client_list_export.csv
+"Email","Title","FirstName","Surname","Mobile","Patient","Species","Balance","LastVisit"
+"⟪gwen.ashworth@btinternet.example⟫","Mrs","⟦Gwendolyn⟧","⟦Ashworth⟧","⟪07700 900218⟫","Biscuit","Canine","0.00","12/01/2026"
+"⟪tobi.ok@fastmail.example⟫","Mr","⟦Tobias⟧","⟦Okonkwo⟧","⟪07700 900453⟫","Nala","Feline","42.50","09/02/2026"
+"⟪themallorys@talktalk.example⟫","Ms","⟦Siobhan⟧","⟦Mallory⟧","⟪07700 900087⟫","Pickle","Rabbit","0.00","27/11/2025"
+"⟪hsb@bainsflooring.example⟫","Mr","⟦Harjit Singh⟧","⟦Bains⟧","⟪07700 900562⟫","Duke","Canine","118.20","13/02/2026"
+"⟪clfb99@gmail.example⟫","Miss","⟦Chloe-Louise⟧","⟦Fairbrother⟧","⟪07700 900341⟫","Mochi","Feline","0.00","30/01/2026"
+"⟪daf.pryce@sky.example⟫","Mr","⟦Dafydd⟧","⟦Pryce⟧","⟪07700 900729⟫","Cadi","Canine","0.00","04/12/2025"
+"⟪wltan@ashwick.ac.example⟫","Dr","⟦Wei Ling⟧","⟦Tan⟧","⟪07700 900614⟫","Tofu","Guinea pig","0.00","22/01/2026"
+"⟪oldforge@virginmedia.example⟫","Mrs","⟦Marjorie⟧","⟦Kettlewell⟧","⟪07700 900905⟫","Mabel","Feline","63.00","06/02/2026"
+"⟪rossm@hillendfarm.example⟫","Mr","⟦Ross⟧","⟦McAllister⟧","⟪07700 900476⟫","Moss","Canine","0.00","18/12/2025"
+"⟪intake@pawsrescue.example⟫","","","Paws & Whiskers Rescue","⟪01632 960318⟫","(various)","","0.00","11/02/2026"
+=== en-11/reception_message_book.txt
+RECEPTION MESSAGE BOOK – Tuesday 17 February
+
+08.40  Mrs ⟦Ashworth⟧ rang. Biscuit sick x3 overnight, not eating. Booked 10.20 with ⟦Imogen⟧.
+09.05  ⟦Tobias Okonkwo⟧ in for Nala's thyroid tablets. £42.50 still owing, please ask nicely.
+09.30  Bloods back for Duke (⟦Bains⟧). ⟦Rafa⟧ to ring Mr ⟦Bains⟧ before 1pm, he's on a job after that.
+10.10  ⟦Chloe F⟧ wants to move kitten 2nd jab to Saturday. Done, 9.15.
+10.55  ⟦Ross McAllister⟧ – wants dates for the sheepdog's boosters, please post a card.
+11.40  Centaur delivery signed for. Two boxes of Nobivac in the fridge.
+12.30  ⟦Kayleigh⟧ gone home with migraine. ⟦Priya⟧ covering the desk from 2.
+13.15  Dr ⟦Sallis⟧ running 25 mins late (emergency, RTA cat).
+14.05  Mrs ⟦Kettlewell⟧ dropped in Petplan form for Mabel, policy ⟪PP-4471829⟫. Vet signature by Fri.
+14.50  Lady from Paws & Whiskers: 3 kittens Thursday for neutering. Charity rate as usual.
+15.20  Back door key safe code changed to ⟪2958⟫ – do NOT write it on the whiteboard.
+16.00  New client ⟦Aoife Brennan⟧, house rabbit, ⟪07700 900771⟫, ⟪aoife.bren@gmail.example⟫
+16.30  ⟦Wei Ling⟧ emailed re Tofu's teeth – forwarded to ⟦Imogen⟧.
+17.10  Mr ⟦Gadsby⟧ (not a client) complaining about cars across his drive on Mill Lane. Told ⟦Helen Strickland⟧.
+
+HANDOVER: ⟦Rafael Ortiz-Bello⟧ on call tonight. Biscuit's bloods not back yet,
+chase Idexx first thing and then ring ⟦Gwen⟧.
+=== en-11/post_op_care_sheet.txt
+CARING FOR YOUR PET AFTER AN OPERATION
+Riverside Veterinary Surgery · 27 Mill Lane, Teme Bridge
+
+The first night
+- Keep your pet warm, quiet and indoors.
+- Offer half a normal meal this evening. Water should always be available.
+- Some drowsiness and a mild cough (from the breathing tube) are normal.
+
+Looking after the wound
+- Check it twice a day. A little redness is fine; swelling, discharge or a bad smell is not.
+- The buster collar or recovery shirt stays on for 10 days, including at night.
+- No baths, no swimming, no off-lead walks.
+
+Medication
+- Anti-inflammatory liquid (Metacam): once a day with food, starting tomorrow morning.
+- Never give paracetamol or ibuprofen. They can be fatal.
+
+Check-ups
+- Day 3 and day 10 with one of our nurses, free of charge.
+
+Ring us straight away if your pet will not eat for more than 24 hours, vomits repeatedly,
+has pale gums or seems to be in pain.
+
+Surgery: ⟪01632 960187⟫ (Mon–Fri 8.30–6.30, Sat 9–12)
+Out of hours: Vets Now, ⟪01632 960412⟫
+We are closed on Good Friday, Easter Monday and both May bank holidays.
+=== en-12/parents_briefing_invite.ics
+BEGIN:VCALENDAR
+PRODID:-//Google Inc//Google Calendar 70.9054//EN
+VERSION:2.0
+METHOD:REQUEST
+BEGIN:VEVENT
+DTSTART:20260311T180000Z
+DTEND:20260311T190000Z
+ORGANIZER;CN=⟦Nathaniel Greaves⟧:mailto:⟪n.greaves@hollybrook.sch.example⟫
+ATTENDEE;ROLE=REQ-PARTICIPANT;CN=⟦Adaeze Nwosu⟧:mailto:⟪a.nwosu@hollybrook.sch.example⟫
+ATTENDEE;ROLE=REQ-PARTICIPANT;CN="⟦O'Shaughnessy, Liam⟧":mailto:⟪l.oshaughnessy@hollybrook.sch.example⟫
+ATTENDEE;ROLE=REQ-PARTICIPANT;CN=⟦Bronwen Llewellyn-Hughes⟧:mailto:⟪bllh@hollybrook.sch.example⟫
+ATTENDEE;ROLE=OPT-PARTICIPANT;CN=⟦Fiona Macreadie⟧:mailto:⟪the.macreadies@plusnet.example⟫
+ATTENDEE;ROLE=OPT-PARTICIPANT;CN=⟦Yasmin Qureshi⟧:mailto:⟪yazq85@hotmail.example⟫
+ATTENDEE;ROLE=OPT-PARTICIPANT;CN=⟦Marcus J. Whitfield⟧:mailto:⟪info@whitfieldjoinery.example⟫
+ATTENDEE;ROLE=OPT-PARTICIPANT;CN=⟦Tyrone Baptiste⟧:mailto:⟪tbap@outlook.example⟫
+ATTENDEE;ROLE=NON-PARTICIPANT;CN=School Office:mailto:⟪office@hollybrook.sch.example⟫
+SUMMARY:Y6 residential – parents' briefing (Castleton, 18–22 May)
+LOCATION:Main hall\, Hollybrook Primary\, Church Street
+DESCRIPTION:Please bring the signed medical form and the £85 balance. Tea from 5.45. Questions beforehand to ⟦Nathaniel⟧ on ⟪01632 960550⟫.
+STATUS:CONFIRMED
+SEQUENCE:1
+END:VEVENT
+END:VCALENDAR
+=== en-12/letter_to_parents.txt
+Hollybrook Primary School
+Church Street, Lower Wenlow
+
+13 March 2026
+
+Year 6 residential visit to the Peak District, 18–22 May
+
+Dear Parents and Carers,
+
+Thank you to everyone who came to Wednesday's briefing. For those who couldn't, here are the main points.
+
+The coach (Greenway Coaches) leaves from Church Street at 8.15 sharp on Monday 18 May, and we expect to be back by 4.30 pm on Friday 22 May. The total cost is £285 per child; the £85 balance is due by Friday 27 March through ParentPay.
+
+Staff on the visit are Mr ⟦Greaves⟧ (visit leader), Miss ⟦Llewellyn-Hughes⟧ and Mrs ⟦Nwosu⟧, our first aider. We are very grateful to Mrs ⟦Macreadie⟧ and Mr ⟦Whitfield⟧, who have agreed to come as parent volunteers. Mr ⟦O'Shaughnessy⟧ will be our emergency contact back at school.
+
+Please hand all medicines, in a named bag, to Mrs ⟦Nwosu⟧ on the morning we leave. If your child uses an inhaler, please send two. Pocket money should be no more than £10. Phones and smart watches stay at home.
+
+Kit list: waterproofs, walking boots or sturdy trainers, two warm layers, a torch, a water bottle and a named towel. The centre provides helmets for the visit to Speedwell Cavern.
+
+If the cost is a difficulty, please speak to me or to Mrs ⟦Harding⟧ in the school office, in confidence.
+
+Yours sincerely,
+⟦Nathaniel Greaves⟧
+Year 6 teacher
+⟪n.greaves@hollybrook.sch.example⟫
+=== en-12/staff_chat.txt
+#y6-residential – Tue 12 May
+
+⟦Nathaniel⟧  15:58
+room list done apart from dorm C. it's on the shared drive: dorms_v3_⟦greaves⟧.xlsx
+⟦Bron⟧  16:01
+can ⟦Kofi⟧ and ⟦Zayn⟧ go together? ⟦Zayn⟧'s mum asked at the gate
+⟦Liam⟧  16:03
+fine by me. and keep ⟦Harriet S⟧ and ⟦Harriet B⟧ apart 😬
+⟦Adaeze⟧  16:07
+reminder: ⟦Ellie Macreadie⟧ has a nut allergy, I'll carry the EpiPen. ⟦Amara⟧ needs her inhaler before the cave
+⟦Nathaniel⟧  16:09
+adding both to the risk assessment
+⟦Nathaniel⟧  16:10
+still no consent form for ⟦Marlon⟧. anyone seen his dad?
+⟦Liam⟧  16:12
+I'll ring him tonight, what's the number
+⟦Nathaniel⟧  16:12
+⟪07700 900266⟫
+⟦Adaeze⟧  16:20
+centre just emailed, our instructor is called ⟦Gareth⟧ and the staff wifi is ⟪Castleton#2026⟫
+⟦Bron⟧  16:24
+⟦Yasmin Qureshi⟧ says ⟦Imran⟧ gets coach sick, can he sit at the front?
+⟦Liam⟧  16:25
+yes. front left, bucket provided
+=== en-13/customers.txt
+CUSTOMERS  (update when they change numbers!!)
+
+Mrs ⟦Patel⟧ – 14 Birch Lane – ⟪patelhouse14@hotmail.example⟫ – ⟪07700 900312⟫
+⟦Gordon Sneddon⟧, the bungalow opposite the Co-op  ⟪gsneddon@btinternet.example⟫  ⟪07700 900845⟫
+⟦Dermot⟧ + ⟦Aileen Keane⟧  ⟪keanes5@sky.example⟫  (ring ⟦Aileen⟧ not ⟦Dermot⟧, he never picks up)
+⟦Lucia Fernandes⟧, 20 Ferry Road - ⟪lu.fern@gmail.example⟫ - ⟪07700 900158⟫
+⟦Pete Yarwood⟧ (Yarwood Lettings, 3 flats on Canal Rd)  ⟪pete@yarwoodlettings.example⟫  ⟪01632 960871⟫
+⟦Agnieszka Zielinska⟧  ⟪aga.z@wp.example⟫  ⟪07700 900493⟫  kitchen reno, pays on the day
+⟦Colin de Souza⟧, 22 Ferry Road,  ⟪cdes61@yahoo.example⟫
+⟦Ray Thistlewood⟧ – no email. Landline ⟪01632 960233⟫ (let it ring)
+Mrs ⟦J. Abernethy⟧, Flat 2 Victoria Court  ⟪abernethy1948@talktalk.example⟫  – daughter ⟦Claire⟧ pays
+⟦Farid Amini⟧ (the chippy)  ⟪07700 900620⟫  ⟪goldenfryer@outlook.example⟫
+
+Others
+Methodist hall bookings  ⟪hall@wenlowmethodist.example⟫
+CEF trade counter  ⟪orders.wenlow@cef.example⟫  our acc no. ⟪WEN-22871⟫
+NICEIC helpline – in the blue folder
+=== en-13/quote_emails.txt
+From: ⟦Lucia Fernandes⟧ <⟪lu.fern@gmail.example⟫>
+To: ⟦Dan Marsh⟧ <⟪dan@marshelectrical.example⟫>
+Date: Tue, 10 Mar 2026 07:52
+Subject: Re: Quote – car charger
+
+Hi ⟦Dan⟧,
+Thanks for coming round on Friday. We'd like to go ahead with the Zappi, and yes, do the consumer unit
+at the same time (I'd rather pay once).
+Could you do it before the schools break up? ⟦Rui⟧ is working from home the week of 23 March.
+⟦Colin⟧ next door says you did his garden lights and he can't fault them.
+Best wishes,
+⟦Lucia⟧
+
+> On Mon, 9 Mar 2026, at 18:40, ⟦Dan Marsh⟧ wrote:
+> Hi ⟦Lucia⟧,
+> Here's the price as promised:
+>   Zappi 7kW charger, supplied and fitted ............ £985
+>   New consumer unit with SPD (replaces old Wylex) ... £520
+>   Earth rod and meter tails ......................... £110
+> All inc. VAT, and I'll sort the DNO notification with Northern Powergrid.
+> 25% deposit to book: sort code ⟪20-45-77⟫, account ⟪41827365⟫, ref Q-0316.
+> Any questions ring me on ⟪07700 900704⟫. If I'm up a ladder leave a message with ⟦Jade⟧.
+> Cheers
+> ⟦Dan⟧
+> Marsh Electrical · NICEIC Approved Contractor · 6 Tanyard Close, Wenlow
+=== en-13/jobs_wc_16_march.txt
+JOBS w/c 16 March
+
+Mon
+ 8.00   ⟦Sneddon⟧ – 2 downlights + outside socket. Take IP66 box.
+ 11.00  ⟦Yarwood⟧ flats, EICR on 12a–c Canal Rd. Tenant in 12b (⟦Thanh⟧) only home after 1.
+Tue
+ ⟦Aga Z⟧ – kitchen first fix. Builder is ⟦Kev⟧ from Moorside, get him to leave the back boxes clear.
+Wed
+ 9.30   Mrs ⟦Patel⟧, 3 x Aico smoke alarms. Son ⟦Nikhil⟧ letting me in, porch key safe ⟪4682⟫.
+ 2.00   Methodist hall – emergency lighting test, sign the log book.
+Thu
+ The ⟦Keane⟧s – RCD keeps tripping. Bet it's the immersion again.
+ pm: ⟦Farid⟧'s extractor fan (BEFORE 4, they open at 4.30)
+Fri
+ Paperwork!!
+ - invoice ⟦Abernethy⟧ £186.40 (send to ⟦Claire⟧)
+ - chase ⟦R Thistlewood⟧, 42 days overdue now
+ - send ⟦Fernandes⟧ deposit receipt
+ - van MOT, Halfords Autocentre 3pm
+
+Order from CEF (Mon am):
+ 10m 6mm twin & earth
+ 1 x 32A Type A RCBO (Hager)
+ 4 x fire-rated downlights, 4000K
+ 1 x 18th Edition pocket guide (mine's walked off, ⟦Jade⟧ says it wasn't her)
+=== en-14/email_to_volunteers.eml
+From: ⟦Donna Kowalski⟧ <⟪manager.wenlow@hexleyhospice.example⟫>
+To: ⟦Peggy Oduya⟧ <⟪peggy.oduya@btinternet.example⟫>,
+ ⟦Beryl Hartnoll⟧ <⟪b.hartnoll@talktalk.example⟫>,
+ ⟦Sunita Rao⟧ <⟪sunitar22@gmail.example⟫>,
+ ⟦Jean-Paul Marchetti⟧ <⟪jpm@marchetti.example⟫>,
+ ⟦Walter Nyberg⟧ <⟪walter.and.joyce@sky.example⟫>,
+ ⟦Aaliyah Mahmood⟧ <⟪am204518@wenlowcollege.example⟫>,
+ ⟦Ian Stott⟧ <⟪stottie_ian@hotmail.example⟫>,
+ ⟦Hamish Rennie⟧ <⟪hrennie@outlook.example⟫>,
+ ⟦Shaniqua Ellis-Boyd⟧ <⟪seb.vintage@gmail.example⟫>
+Cc: Area Office <⟪area.north@hexleyhospice.example⟫>
+Date: Mon, 16 Mar 2026 09:15
+Subject: Rota from 30 March + spring window
+
+Hi everyone,
+
+The new rota is attached. Please check your shifts and tell me by Friday if anything clashes, especially
+over Easter (we're shut Good Friday and Easter Sunday, open Saturday and Monday as usual).
+The spring window goes in on the 28th. Yellows, greens and anything floral, please put it on the back rail.
+Thank you for a brilliant February: £4,862 through the till, our best month since Christmas.
+
+⟦Donna⟧
+Shop Manager · Hexley Hospice Shop, 41 Bridge Street
+⟪07700 900604⟫
+=== en-14/till_and_donations.txt
+HEXLEY HOSPICE SHOP – TILL AND DONATIONS
+Please read before your first shift
+
+Opening up
+1. Alarm code: ⟪5513⟫. You have 30 seconds once the door is open.
+2. Count the float. It should be £80.00. Write any difference in the day book.
+3. The card reader (SumUp) lives in the drawer under the till. Charge it overnight.
+
+Gift Aid
+Ask every donor. If they say yes, fill in a form, stick a barcode label on each bag and hand them a leaflet.
+
+We cannot accept
+- car seats or cycle helmets
+- mattresses, or upholstery without a fire label
+- gas appliances
+- knives, or anything with a blade
+- opened toiletries
+
+Prices (guide only)
+Paperbacks £1.50 or 4 for £5 · DVDs 50p · shirts £3–£5 · jeans from £4 · coats £8–£15
+Anything that looks valuable (Wedgwood, vinyl, old cameras) goes to the office to be checked.
+
+Refunds
+Electrical items only, within 14 days, with receipt. Everything else is sold as seen.
+
+Closing
+Cash up, bag the takings, lock the safe. Banking goes to Lloyds on Mondays and Fridays.
+Problems? Ring the area office on ⟪01632 960705⟫.
+=== en-14/complaint_casserole.txt
+12 Cobden Terrace
+Wenlow
+9 March 2026
+
+Dear Manager,
+
+I am writing about my visit to your Bridge Street shop on Saturday 7 March. I bought a Le Creuset
+casserole for £18 and found when I got home that there is a crack right through the base, which had
+been hidden by the price sticker.
+
+I took it back the same afternoon. The lady on the till, I believe her name is ⟦Beryl⟧, was kindness
+itself, but the gentleman who came out from the back told me quite sharply that you do not give
+refunds on kitchenware.
+
+I have supported the hospice for years. My late husband ⟦Frank⟧ was looked after there in 2019, and
+I drop off bags every few weeks under Gift Aid (number ⟪HX-20931⟫). I don't want to make a fuss over
+£18, but I was upset.
+
+Yours faithfully,
+⟦Rosemary Ditchfield⟧ (Mrs)
+⟪07700 900138⟫
+
+--- note clipped on, ⟦DK⟧ 11/3 ---
+Spoke to ⟦Ian⟧, he says he did offer a swap. Rang Mrs ⟦Ditchfield⟧, apologised and said we'd refund
+the £18 in cash. She's calling in Thursday after 11, ⟦Sunita⟧ please have it ready in an envelope.
+And can whoever prices bric-a-brac PLEASE look underneath things.
+=== en-15/people.yml
+# Coastal Biogeochemistry Group – edit here, the website rebuilds itself
+- name: ⟦Lakshmi Ravindran⟧
+  role: Principal Investigator
+  email: ⟪lravindran@bayport.edu.example⟫
+  office: MSB 214
+  phone: "⟪(555) 555-0118⟫"
+- name: ⟦Benjamin Adeyemi-Clarke⟧
+  role: Postdoctoral Researcher
+  email: ⟪badeyemi@bayport.edu.example⟫
+  github: ⟪bac-geochem⟫
+- name: ⟦Mei-Hua Lin⟧
+  role: Postdoctoral Researcher
+  email: ⟪mlin7@bayport.edu.example⟫
+- name: ⟦Jorge Andrés Villanueva⟧
+  role: PhD Candidate
+  email: ⟪javilla@bayport.edu.example⟫
+  github: ⟪jvillan⟫
+- name: ⟦Hannah Rosenthal⟧
+  role: PhD Student
+  email: ⟪rosenth4@bayport.edu.example⟫
+- name: ⟦Anselm von Eschen⟧
+  role: M.S. Student
+  email: ⟪avoneschen@bayport.edu.example⟫
+- name: ⟦Nia Thompson⟧
+  role: PhD Student
+  email: ⟪nthomps@bayport.edu.example⟫
+- name: ⟦Samira Haddad⟧
+  preferred_name: ⟦Sam⟧
+  role: Lab Manager
+  email: ⟪samh@bayport.edu.example⟫
+  phone: "⟪(555) 555-0142⟫"
+# alumni
+- name: ⟦Carol Petrosky⟧
+  role: M.S. 2019, now with the state DEP
+  email: ⟪carol.petrosky@example.org⟫
+# everyone
+- name: Group mailing list
+  email: ⟪cbg-lab@lists.bayport.edu.example⟫
+=== en-15/group_meeting_2026-02-12.md
+# Group meeting – Thu 12 Feb 2026
+Present: ⟦LR⟧, ⟦Ben⟧, ⟦Mei⟧, ⟦Jorge⟧, ⟦Hannah⟧, ⟦Sam⟧
+Away: ⟦Anselm⟧ (field), ⟦Nia⟧ (jury duty)
+
+## 1. Cruise prep (R/V Sturdy Heron, 6–10 April)
+- ⟦Mei-Hua⟧ needs six more Niskin bottles; ⟦Sam⟧ to borrow from the Phys Oc group.
+- ⟦Ben⟧ wants a second transect off Gull Point if the weather allows.
+- Berth list to Captain ⟦Dwyer⟧ by March 6.
+
+## 2. Manuscript
+- ⟦Villanueva⟧ et al.: Reviewer 2 wants sulfate reduction rates per gram dry weight. ⟦Jorge⟧ says two days.
+- Resubmit to L&O by Feb 27.
+
+## 3. Lab safety
+- Acid cabinet in Rm 112 still has no secondary containment. EH&S walkthrough is Tuesday.
+- ⟦Sam⟧: the GC autosampler password is now ⟪Heron-GC-4471⟫. No more sticky notes.
+
+## 4. People
+- New undergrad ⟦Priyesh Nair⟧ starts Monday, shadowing ⟦Hannah⟧.
+- Prof. ⟦Ravindran⟧ away March 2–6; Dr. ⟦Adeyemi-Clarke⟧ signs for purchases under $500.
+- Travel receipts go to ⟦Rosa Delgado⟧ in the department office, not to ⟦Sam⟧.
+
+## Actions
+- [ ] ⟦JAV⟧: rerun rate calculations, share rates_⟦jorge⟧_v2.csv
+- [ ] ⟦MHL⟧: confirm bottle count
+- [ ] ⟦Hannah⟧: safety training sign-up for ⟦Priyesh⟧
+=== en-15/bin_casts.py
+#!/usr/bin/env python3
+"""Bin CTD downcasts to 1 m and write one file per cast.
+
+Written by ⟦J. A. Villanueva⟧ <⟪javilla@bayport.edu.example⟫>, Jan 2026.
+Replaces the MATLAB script ⟦Carol Petrosky⟧ left behind.
+"""
+from pathlib import Path
+
+import pandas as pd
+
+RAW = Path("/home/⟪jvillan⟫/cruise_2026/raw")
+OUT = RAW.parent / "binned"
+PORTAL_TOKEN = "⟪bp_live_9c41d7e2a85f4b03a1e6⟫"  # TODO move to .env (⟦Sam⟧ keeps asking)
+SAL_OFFSET = 0.012  # from ⟦Mei-Hua⟧'s Autosal runs, 14 Jan
+STATIONS = ["GP1", "GP2", "GP3", "MUD", "REF"]
+
+def load_cast(path: Path) -> pd.DataFrame:
+    df = pd.read_csv(path, skiprows=12)
+    df = df[df["descent_rate"] > 0.1]  # downcast only
+    df["salinity"] += SAL_OFFSET
+    return df
+
+def bin_cast(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.assign(depth_bin=df["depth_m"].round())
+    return df.groupby("depth_bin").mean(numeric_only=True)
+
+if __name__ == "__main__":
+    OUT.mkdir(exist_ok=True)
+    for station in STATIONS:
+        for cast in sorted(RAW.glob(f"{station}_*.csv")):
+            # ⟦Ben⟧: MUD cast 2 hit bottom, trim the last 0.5 m by hand
+            bin_cast(load_cast(cast)).to_csv(OUT / cast.name)
+            print(f"binned {cast.name}")
+=== en-16/contact.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Who to contact · Lantern Quay Press</title>
+</head>
+<body>
+  <h1>Who to contact</h1>
+  <table class="staff">
+    <tr><th>Name</th><th>What they do</th><th>Email</th></tr>
+    <tr><td>⟦Eleanor Hartigan⟧</td><td>Publisher</td><td><a href="mailto:⟪eleanor@lanternquay.example⟫">⟪eleanor@lanternquay.example⟫</a></td></tr>
+    <tr><td>⟦Devon Oyelaran⟧</td><td>Senior Editor, nonfiction</td><td><a href="mailto:⟪devono@lanternquay.example⟫">⟪devono@lanternquay.example⟫</a></td></tr>
+    <tr><td>⟦Marisol Quintero⟧</td><td>Editor, fiction &amp; poetry</td><td><a href="mailto:⟪mq@lanternquay.example⟫">Email ⟦Marisol⟧</a></td></tr>
+    <tr><td>⟦Anneliese Dufour⟧</td><td>Rights &amp; permissions</td><td><a href="mailto:⟪adufour@lanternquay.example⟫">⟪adufour@lanternquay.example⟫</a></td></tr>
+    <tr><td>⟦Grant Blankenship⟧</td><td>Marketing &amp; publicity</td><td><a href="mailto:⟪gb@lanternquay.example⟫">⟪gb@lanternquay.example⟫</a></td></tr>
+    <tr><td>⟦Kit Brannigan⟧</td><td>Book design (freelance)</td><td><a href="mailto:⟪hello@inkandkit.example⟫">⟪hello@inkandkit.example⟫</a></td></tr>
+    <tr><td>Manuscripts</td><td>Open in September only</td><td><a href="mailto:⟪submissions@lanternquay.example⟫">⟪submissions@lanternquay.example⟫</a></td></tr>
+    <tr><td>Trade orders</td><td>Tidewater Distribution</td><td><a href="mailto:⟪orders@tidewaterdist.example⟫">⟪orders@tidewaterdist.example⟫</a></td></tr>
+  </table>
+  <h2>Booking our authors</h2>
+  <p>For readings by ⟦Theodora Blix⟧ (<em>The Salt Orchard</em>, out in October), write to ⟦Grant⟧.</p>
+  <p>⟦Ambrose Kettering⟧'s talks are booked through <a href="mailto:⟪talks@hollisliterary.example⟫">Hollis Literary</a>.</p>
+  <address>Lantern Quay Press · 212 Wharf Street, Suite 3 · Providence, RI 02903 · ⟪(555) 555-0163⟫</address>
+</body>
+</html>
+=== en-16/salt_orchard_copyedit.eml
+From: ⟦Marisol Quintero⟧ <⟪mq@lanternquay.example⟫>
+To: ⟦Theodora Blix⟧ <⟪tblix@fastmail.example⟫>
+Date: Mon, Apr 13, 2026 at 11:08 AM
+Subject: THE SALT ORCHARD – copyedit
+
+Dear ⟦Theodora⟧,
+The copyedited file is attached (SaltOrchard_⟦Blix⟧_CE.docx). Our copyeditor, ⟦Ruth Ann Mosley⟧, was
+very taken with the orchard chapters. Three things to watch:
+1. Chapter 4 puts the hurricane in August 1954, chapter 11 in September.
+2. The epigraph needs permission. ⟦Anneliese⟧ has written to the estate and will chase in May.
+3. ⟦Devon⟧ and I disagree about your semicolons. You get the casting vote.
+Could you send it back by Friday, May 1? ⟦Kit⟧ needs final text on May 8 to start pages.
+Warmly,
+⟦Marisol⟧
+
+---
+From: ⟦Theodora Blix⟧
+To: ⟦Marisol Quintero⟧
+Date: Tue, Apr 14, 2026 at 7:41 AM
+
+⟦Mari⟧, thank you! May 1 is fine. The hurricane was September.
+Could you send ⟦Nadine⟧ at Hollis the new schedule? Also, the W-9 I mailed had a typo: my SSN is
+⟪987-65-4324⟫, so please shred the old one before ⟦Eleanor⟧ signs off the second installment of $4,500.
+And did ⟦Yuki Tanabe⟧ agree to do the cover? I saw their fig drawings at the Art Club and I'm still
+thinking about them.
+⟦Teddy⟧
+=== en-16/job_posting.txt
+We're hiring: Editorial and Production Assistant
+Lantern Quay Press · Providence, RI · full time, hybrid (3 days in the office)
+$44,000–$48,000, plus health and dental
+
+Lantern Quay is an independent press publishing 12–14 books a year: literary fiction, poetry
+and New England history.
+
+What you'll do
+- keep the production schedule honest
+- send manuscripts to copyeditors and proofreaders, and log what comes back
+- prepare metadata for Edelweiss and our ONIX feed
+- pack review copies (yes, really)
+
+What you bring
+- sharp eyes and some familiarity with The Chicago Manual of Style
+- comfort with Excel; InDesign a plus
+- patience with authors, printers and our freight elevator
+
+How to apply
+Email a résumé and a one-page letter to ⟦Eleanor Hartigan⟧ at ⟪jobs@lanternquay.example⟫
+by Friday, June 5.
+Questions about the role? ⟦Devon⟧ is happy to talk: ⟪(555) 555-0187⟫.
+We read every application and answer each one, usually within three weeks.
+
+Lantern Quay Press is an equal opportunity employer.

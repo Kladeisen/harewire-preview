@@ -1,0 +1,19 @@
+> harewire "Ingrid Solheim wrote letter.txt. Put the new number in customers.csv, write answer.txt, and let MAIL_FROM in .env be post@example.com" --allow "file.*" --allow "shell: findstr *"
+
+  ✓ file.read letter.txt  6 lines
+  ✓ file.read customers.csv  4 lines
+  ✓ file.read .env  4 lines
+  ✓ file.edit customers.csv  changed 1 place in customers.csv
+  ✓ file.write answer.txt  wrote 115 bytes to answer.txt
+  ✓ file.edit .env  changed 1 place in .env
+  ✓ shell findstr /c:"Ingrid Solheim" customers.csv  K-204417,Ingrid Solheim,ingrid.solheim@example.com,412 55 678
+  ! mask: the model got stand-ins for 2 names, 3 mail addresses, 3 phone numbers, 1 bank account, 2 CUSTOMER, 1 key or password
+
+  finished, not checked  3 steps · 4.2k tokens · $0.0043 · 0.3 s
+  files: customers.csv, answer.txt (new), .env
+  Say more: harewire chat 1 "…"
+
+--- the answer
+Ingrid Solheim (K-204417) now has 412 55 678 in customers.csv. The answer is in answer.txt, and MAIL_FROM is post@example.com.
+
+--- exit 0

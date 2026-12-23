@@ -1,0 +1,9 @@
+# What to do and what it may do. Which plugins do it is in the config file.
+goal = """
+Do these in order. 1) Write a file hello.txt containing exactly: Hello from Harewire
+2) Run the shell command: whoami
+3) Say in one or two sentences what worked and what did not."""
+workspace = "workspace"        # relative to this file; created if missing
+grants = ["file.write"]        # not `shell`, so step 2 is denied
+max_steps = 6
+max_seconds = 120

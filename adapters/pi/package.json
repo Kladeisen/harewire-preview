@@ -1,0 +1,11 @@
+{
+  "name": "harewire-adapter-pi",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "loop.pi plugin: pi's agent loop behind the Harewire loop contract",
+  "dependencies": {
+    "@earendil-works/pi-agent-core": "1.11.0",
+    "@earendil-works/pi-ai": "1.11.0"
+  }
+}

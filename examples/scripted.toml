@@ -1,0 +1,27 @@
+# No model, no network. Try: harewire run examples/task.toml --config examples/scripted.toml
+
+[loop]
+use = "loop.scripted"
+[loop.config]
+steps = [
+  { tool = "file.write", args = { path = "hello.txt", content = "Hello from Harewire" } },
+  { tool = "shell", args = { command = "whoami" } },
+  { say = "I wrote hello.txt. The shell command was not allowed." },
+]
+
+[policy]
+use = "policy.grants"          # swap: policy.readonly
+
+[store]
+use = "store.sqlite"           # swap: store.memory (then drop [store.config])
+[store.config]
+path = "harewire.db"
+
+[[tool]]
+use = "file.read"
+
+[[tool]]
+use = "file.write"
+
+[[tool]]
+use = "shell"

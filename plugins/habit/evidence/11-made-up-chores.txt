@@ -1,0 +1,28 @@
+> node plugins/habit/chores.mjs 60000
+
+┌─────────┬────────┬────────┬───────┬───────┐
+│ (index) │ right  │ unsure │ model │ wrong │
+├─────────┼────────┼────────┼───────┼───────┤
+│ list    │ 11070  │ 3376   │ 537   │ 19    │
+│ make    │ 10701  │ 4096   │ 197   │ 0     │
+│ remove  │ 14838  │ 82     │ 88    │ 0     │
+│ status  │ 14977  │ 7      │ 0     │ 0     │
+│ stock   │ 13988  │ 52     │ 966   │ 0     │
+│ table   │ 9996   │ 3861   │ 1143  │ 0     │
+│ tick    │ 13224  │ 225    │ 1551  │ 0     │
+│ version │ 14713  │ 204    │ 89    │ 0     │
+│ all     │ 103507 │ 11903  │ 4571  │ 19    │
+└─────────┴────────┴────────┴───────┴───────┘
+right 86.26 %, unsure 9.92 %, model 3.81 %, wrong 0.02 %
+
+list 5174: notes/ideas.txt: blue small
+right: ["# Things\n+ blue small\n+ wall\n\n## Notes\n\n- see the other list\n"]
+habit: ["# Things\n+ wall\n+ blue small\n\n## Notes\n\n- see the other list\n"]
+
+list 6097: shopping.md: Ångström apples
+right: ["Some text first.\n\n## Open\n\n- [ ] Ångström apples\n- [ ] tires paint\n"]
+habit: ["Some text first.\n\n## Open\n\n- [ ] tires paint\n- [ ] Ångström apples\n"]
+
+list 9974: remember to buy door please
+right: ["A new first line\r\n\r\n# Things\r\n\r\n* Door (6/20/2027)\r\n* User (6/20/2027)\r\n"]
+habit: ["A new first line\r\n\r\n# Things\r\n\r\n* User (6/20/2027)\r\n* Door (6/20/2027)\r\n"]

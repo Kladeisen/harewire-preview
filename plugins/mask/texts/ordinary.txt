@@ -1,0 +1,84 @@
+=== shop.js
+const MAX_SIZE = 47185920; // 45 MiB
+const EPOCH = 1700000000000, DAY = 86400000;
+export function fits(file) {
+  if (file.size > 94371840) throw new Error(`too large: ${file.size}`);
+  return file.size <= MAX_SIZE && file.id !== 48213377;
+}
+setTimeout(refresh, 45000000);
+const steps = [40000000, 45000000, 50000000];
+const demo = { id: 48213377, customer: 90021174, seed: 91827364 };
+const big = 12345678903n, link = "https://shop.example/orders/48213377/lines?customer=90021174#90021175";
+switch (id) { case 91827364: return 99999999; }
+
+=== stats.py
+ROWS = 45_000_000
+assert total == 98765432, "expected 98765432 rows"
+part = df[df.id == 48213377].head(100)
+print(hash_of(45123456), 0x45123456, "45123456", -45123456, 45123456.5)
+
+=== order.json
+{ "id": 48213377, "customer": 90021174, "sum": 1299.5, "created": 1766484930, "parcel": { "weight": 1200, "tracking": "70438101234567890" },
+  "lines": [{ "sku": "40112233", "count": 2 }, { "sku": "97000412", "count": 1 }], "bank_ref": 48213377003 }
+
+=== orders.csv
+order;date;goods;price;customer;reference
+48213377;2026-12-01;Shirt, blue;399,00;90021174;48213377003
+48213378;2026-12-01;Lamp;1 299,00;90021175;48213378018
+48213379;2026-12-02;Shirt, red;399,00;11021176;48213379022
+
+=== orders.sql
+INSERT INTO orders (id, customer, price) VALUES (48213377, 90021174, 399.00), (48213378, 90021175, 1299.00);
+SELECT price FROM orders WHERE id = 48213377 OR customer IN (90021174, 90021175) LIMIT 100;
+ id       | customer | price
+----------+----------+---------
+ 48213377 | 90021174 |  399.00
+ 48213378 | 90021175 | 1299.00
+
+=== files
+$ ls -l
+total 183140
+-rw-r--r-- 1 shop shop   47185920 Dec 23 10:00 backup.zip
+-rw-r--r-- 1 shop shop   94371840 Nov  3  2025 old.zip
+-rw-r--r-- 1 shop staff  45088768 des. 23 10:00 shop.exe
+PS> Get-ChildItem
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        12/23/2026  10:00 AM       47185920 backup.zip
+-a----        23.12.2026     10:00       94371840 old.zip
+$ wc -c *.zip
+ 47185920 backup.zip
+ 94371840 old.zip
+$ stat backup.zip
+  Size: 47185920  	Blocks: 92160      IO Block: 4096   regular file
+$ df -k
+/dev/sda1       94371840 47185920  42472448  53% /
+tmpfs           48213377        0  48213377   0% /dev/shm
+
+=== shop.log
+2026-12-23 10:15:30.123 INFO  [48213] order 48213377 saved in 12 ms
+2026-12-23 10:15:31.004 INFO  wrote 47185920 bytes to backup.zip
+2026-12-23 10:15:31.950 WARN  job 91827364 took 45000312 ns
+2026-12-23 10:15:32.018 ERROR Order 48213378: no such customer: 90021175
+2026-12-23 10:15:33.400 INFO  GET /orders/48213377 200 1843 Content-Length: 47185920
+2026-12-23 10:15:34.002 DEBUG heap 45088768 B, 94371840 B free, 48213377 objects
+seed=91827364 rows=45123456 offset 94371840 trace_id=48213377003
+
+=== a build
+   Compiling shop v1.2.0 (build 20261223)
+test sort ... bench:  45123456 ns/iter (+/- 912345)
+index 91827364..48213377 100644
+@@ -48213377,7 +48213377,7 @@
+Merge 45123456 into 91827364
+
+=== accounts.md
+| Account | Text | Debit | Order |
+|---|---|---|---|
+| 1920 | Bank | 45 000,00 | 48213377 |
+| 3000 | Sales | 1 299,00 | 48213378 |
+
+Fakturanr. 48213377, ordrenr. 90021174, KID 48213377003, forfall 15.01.2026.
+Sum: kr 45000000. Omsetning 2025: 45123456 kr, mot 41000000 året før.
+Spania har 48085361 innbyggere, og måleren viser 45123678 kWh.
+Order no. 48213377 of 2 December has been paid (NOK 95000000).
+There are 31557600000 milliseconds in a year, and 10737418240 bytes in 10 GiB.

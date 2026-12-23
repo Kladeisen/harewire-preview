@@ -1,0 +1,13 @@
+private texts in the three files: 11
+sent to the provider without mask: 11
+sent to the provider with mask: 0, because the request names the letter, and the name stands beside the address there
+sent to the provider with mask and a list of names: 0
+files that came out the same all three times, byte for byte: letter.txt, customers.csv, .env, answer.txt
+sent with mask if there is no list and the request names no file: Ingrid Solheim
+what mask says before that: mask: there is no list of names, so this goes out as it stands: Ingrid Solheim. If it is a name, make a list: node mask.mjs names letter.txt --to names.txt
+after its lines were taken out:
+  files in the project that would not be there without it: none
+  files outside the project: none
+  in harewire's own list of what you agreed to: nothing
+it adds 247 bytes to every request, about 62 tokens
+a short run takes 421 ms with it and 329 ms without (middle one of nine)

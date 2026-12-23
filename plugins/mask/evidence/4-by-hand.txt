@@ -1,0 +1,25 @@
+> node mask.mjs try letter.txt
+
+From: NAME_1 <EMAIL_1>
+
+Hello,
+I have moved and have a new number: PHONE_1. Please send the refund to
+account ACCOUNT_1, not to the old one. My customer number is K-204417.
+
+NAME_1
+
+
+--- 1 name, 1 mail address, 1 phone number, 1 bank account
+NAME_1      Ingrid Solheim
+EMAIL_1     ingrid.solheim@example.com
+PHONE_1     412 55 678
+ACCOUNT_1   8601.11.17947
+
+> node mask.mjs names customers.csv --to names.txt
+
+names.txt: 2 new, 2 in all
+
+> type names.txt
+
+Ingrid Solheim
+Jonas Berg

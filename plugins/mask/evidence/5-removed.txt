@@ -1,0 +1,10 @@
+> harewire "say hello to me"
+
+
+  finished, not checked  1 step · 991 tokens · $0.0010 · 0.2 s
+  Say more: harewire chat 2 "…"
+
+--- the answer
+Hello.
+
+--- exit 0

@@ -1,0 +1,13 @@
+> harewire "log 45 minutes on acme"
+
+  ✓ file.read hours.csv  3 lines
+  ✓ file.edit hours.csv  changed 1 place in hours.csv
+
+  finished, not checked  3 steps · 3.3k tokens · $0.0033 · 0.2 s
+  files: hours.csv
+  Say more: harewire chat 1 "…"
+
+--- the answer
+I have logged 45 minutes for acme.
+
+--- exit 0

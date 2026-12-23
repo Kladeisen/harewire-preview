@@ -1,0 +1,15 @@
+> harewire "habit yes 1"
+
+
+  finished, not checked  0 steps · 0.1 s
+  Say more: harewire chat 3 "…"
+
+--- the answer
+From now on this needs no model:
+
+  1  "log [1] minutes on [2]"
+       hours.csv: puts "[date],[1],[2]" at the end of the list under "date,minutes,customer"
+
+If anything is unusual, the model does it as before. To take it back: harewire "habit forget 1"
+
+--- exit 0

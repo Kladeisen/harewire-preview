@@ -1,0 +1,456 @@
+=== no-11/foresatte_og_ansatte.csv
+Fornavn;Etternavn;Rolle;Avdeling;Mobil;E-post;Barn
+⟦Hanne⟧;⟦Kvisvik⟧;Styrer;Kontor;⟪917 04 286⟫;⟪hanne.kvisvik@lyngbakken.example⟫;
+⟦Sunniva⟧;⟦Aas⟧;Pedagogisk leder;Revehiet;⟪452 19 730⟫;⟪sunniva@lyngbakken.example⟫;
+⟦Kjersti⟧;⟦Myhre⟧;Pedagogisk leder;Ekornstua;⟪988 31 604⟫;⟪kjemyh@lyngbakken.example⟫;
+⟦Yusuf⟧;⟦Demir⟧;Fagarbeider;Bjørnehiet;⟪406 77 152⟫;⟪yd@lyngbakken.example⟫;
+⟦Nasra⟧;⟦Warsame⟧;Foresatt;Revehiet;⟪939 62 018⟫;⟪nasra.w@hotmail.example⟫;⟦Ayaan⟧
+⟦Mateusz⟧;⟦Kowalczyk⟧;Foresatt;Ekornstua;⟪473 58 291⟫;⟪kowalczyk.dom@poczta.example⟫;⟦Zofia⟧
+⟦Ingrid Marie⟧;⟦Solbakken⟧;Foresatt;Ekornstua;⟪901 45 873⟫;⟪immasol@online.example⟫;⟦Theodor⟧
+⟦Jens Petter⟧;⟦Rønning⟧;Foresatt;Bjørnehiet;⟪958 12 340⟫;⟪familien.ronning@gmail.example⟫;⟦Mille⟧
+;Fjellmat AS;Leverandør;Kjøkken;⟪32 79 40 00⟫;⟪ordre@fjellmat.example⟫;
+;Kontoret;Felles;Alle;⟪32 80 14 20⟫;⟪post@lyngbakken.example⟫;
+=== no-11/referat_SU_mars.txt
+REFERAT – samarbeidsutvalget (SU), Lyngbakken barnehage
+Dato: tirsdag 10. mars 2026 kl. 17.30–19.00
+Sted: personalrommet, Lyngveien 4
+
+Til stede: ⟦Jens Petter Rønning⟧ (leder), ⟦Nasra Warsame⟧, ⟦Sunniva⟧, ⟦Kjersti⟧, ⟦Hanne⟧
+Forfall: ⟦Kowalczyk⟧ (jobber kveldsvakt)
+Referent: ⟦KM⟧
+
+Sak 1/26 Dugnad på uteområdet
+Dugnaden blir lørdag 25. april fra kl. 10. ⟦Jens Petter⟧ låner tilhenger av svogeren sin, og vi kjøper
+12 sekker fallsand på Maxbo (ca. 89 kr pr. sekk). Oppgaveliste henges opp i garderoben før påske.
+
+Sak 2/26 Trafikk ved porten
+Flere har meldt fra om trangt ved levering. ⟦Theodor⟧s mamma foreslår at de som bor i Granåsen
+går sammen i «gåbuss». ⟦Nasra⟧ undersøker med kommunen om skilting i Lyngveien.
+Ny portkode fra 1. april: ⟪4821⟫.
+
+Sak 3/26 Nytt barn fra august
+⟦Minh Anh⟧ begynner på Ekornstua 10. august. ⟦Kjersti⟧ sender velkomstbrev til mor,
+⟦Thi Lan Nguyen⟧, og avtaler oppstartssamtale.
+
+Sak 4/26 Bemanning
+⟦Yusuf⟧ har foreldrepermisjon i uke 17–20. Vikar blir ⟦Lene Bakkelund⟧.
+
+Sak 5/26 Eventuelt
+Rådgiver ⟦Pål-Erik Brekke⟧ i oppvekstetaten kommer på tilsyn torsdag 7. mai.
+
+Neste møte: tirsdag 9. juni.
+=== no-11/oppslag_planleggingsdag.txt
+TIL ALLE FORESATTE I LYNGBAKKEN BARNEHAGE
+
+Planleggingsdag fredag 22. mai
+Barnehagen er stengt denne dagen. Husk at det også er stengt mandag 25. mai (2. pinsedag).
+
+Vårklær
+Nå som snøen går, trenger barna
+- regntøy og støvler, merket med navn
+- tynn lue og to par vanter
+- skiftetøy i kurven i garderoben
+- solkrem fra april, helst faktor 30 eller høyere
+
+17. mai
+Vi går i tog onsdag 13. mai kl. 10.00 fra barnehagen til Torvet og tilbake. Barna får flagg av oss.
+Etterpå blir det pølser, is og lotteri. Lodd koster 10 kr stykket eller tre for 25 kr.
+Vipps til ⟪584213⟫ og merk med «lodd».
+
+Allergier
+Vi minner om at barnehagen er nøttefri. Det gjelder også bursdagskaker og matpakker på turdager.
+
+Spørsmål? Ring ⟪32 80 14 20⟫ eller skriv til ⟪post@lyngbakken.example⟫.
+
+Med vennlig hilsen
+Personalet
+=== no-12/kunder_utskrift.tsv
+10213	⟦Kvamme, Rune⟧	Ringeriksveien 182	3405 Lier	⟪rkvamme@online.example⟫	⟪915 42 318⟫	EK 48213	14.01.2026
+10219	⟦Bråten, Heidi Kristin⟧	Bjørnsons gate 14B	3044 Drammen	⟪hkb74@hotmail.example⟫	⟪976 31 084⟫	EK 51907	30.01.2026
+10227	⟦Hosseini, Amir⟧	Tollbugata 49	3044 Drammen	⟪amir.hosseini@gmail.example⟫	⟪409 85 512⟫	DL 77320	19.11.2025
+10231	⟦Nesheim, Gunvor⟧	Gamle Kirkevei 3	3420 Lierskogen	⟪gunvorogleif@lyse.example⟫	⟪482 07 663⟫	BR 20914	02.10.2025
+10240	⟦Wójcik, Krzysztof⟧	Industriveien 22	3414 Lierstranda	⟪biuro@kwbygg.example⟫	⟪967 40 129⟫	EL 14488	27.01.2026
+10244	⟦Tangen, Bjørn Ove⟧	Sankthanshaugen 8	3400 Lier	⟪botangen@yahoo.example⟫	⟪913 26 745⟫	EK 39002	05.12.2025
+10252	⟦Fosse, Lise Marie⟧	Nøstegaten 5	3046 Drammen	⟪lillemor.f@outlook.example⟫	⟪954 88 031⟫	DT 60571	22.01.2026
+10258	⟦Strand, Øyvind⟧	Strandholtet 1	3425 Reistad	⟪strand@strandholtet.example⟫	⟪920 53 417⟫	EK 72265	11.09.2025
+10263	⟦Skjelvik, Tor Inge⟧	Ringveien 40	3409 Tranby	⟪tis@skjelvik-transport.example⟫	⟪471 69 208⟫	BS 33107	16.01.2026
+10301	Lier Blomster AS	Vestsideveien 77	3400 Lier	⟪post@lierblomster.example⟫	⟪32 84 19 00⟫	EL 90331	08.01.2026
+10302	Hansens Rørleggerservice	Husebysletta 17	3414 Lierstranda	⟪faktura@hansensror.example⟫	⟪32 22 71 50⟫	DK 45876	29.01.2026
+=== no-12/reklamasjon_bremser.eml
+Fra: ⟦Heidi Bråten⟧ <⟪hkb74@hotmail.example⟫>
+Til: Solberg Bil <⟪post@solbergbil.example⟫>
+Sendt: tirsdag 3. februar 2026 08:14
+Emne: Reklamasjon på bremsejobb, EK 51907
+
+Hei!
+Jeg hentet bilen fredag 30. januar etter bytte av skiver og klosser foran (faktura 20417, kr 6 480,-).
+Allerede på vei hjem opp Lierbakkene hørte jeg en skrapelyd fra høyre forhjul, og i går ble den verre.
+Mannen min, ⟦Stian⟧, kjørte en runde og mener noe ligger an mot skiven.
+Det var ⟦Marius⟧ som leverte ut bilen, men jeg vet ikke om det var han som gjorde jobben.
+Kan dere se på den denne uka? Jeg er helt avhengig av bilen til torsdag.
+
+Mvh
+⟦Heidi⟧
+⟪976 31 084⟫
+
+-----
+Fra: Solberg Bil <⟪post@solbergbil.example⟫>
+Til: ⟦Heidi Bråten⟧
+Sendt: tirsdag 3. februar 2026 09:02
+
+Hei ⟦Heidi⟧,
+så kjedelig! Det kan være en stein bak støvplaten, men vi tar ingen sjanser.
+Kom innom i morgen, onsdag 4.2, kl. 07.30, så tar ⟦Khalid⟧ den først. Du får låne en Yaris så lenge.
+Skyldes det vårt arbeid, betaler du selvsagt ingenting.
+
+Hilsen
+⟦Terje⟧, daglig leder
+Solberg Bil AS, Industriveien 7, 3414 Lierstranda
+Tlf. ⟪32 84 55 10⟫
+=== no-12/chat_verkstedet.txt
+Verkstedchat – torsdag 9. april
+
+[07:58] ⟦Terje⟧: Morn! Hvem tar EU-kontrollen til ⟦Kvamme⟧ kl 9?
+[07:59] ⟦Marius⟧: jeg
+[07:59] ⟦Marius⟧: han vil ha nye viskere også, har vi til Passat 2016?
+[08:03] ⟦Khalid⟧: hylle B3, Bosch Aerotwin
+[08:11] ⟦Emilie⟧: ⟦Amir⟧ ringte, han kommer ikke før etter lunsj
+[08:12] ⟦Terje⟧: ok. ⟦Gunvor⟧s Golf skal ha sommerdekk, hjulene ligger på dekkhotellet, hylle 114
+[08:20] ⟦Emilie⟧: fru ⟦Nesheim⟧ sa de skal kjøre til Göteborg neste uke, så sjekk mønsterdybden
+[08:44] ⟦Dag⟧: bremseklossene til ⟦Skjelvik⟧ er restordre hos Mekonomen, tidligst tirsdag
+[08:46] ⟦Terje⟧: ring ⟦Tor Inge⟧ og si fra. faktura til firmaet, ikke privat
+[09:30] ⟦Marius⟧: ⟦Rune⟧ lurer på hva skift av bremsevæske koster
+[09:31] ⟦Terje⟧: 890 inkl mva
+[10:05] ⟦Khalid⟧: la bilde av den rustne skiva i mappa, bremser_⟦tangen⟧_0904.jpg
+[10:40] ⟦Dag⟧: hvem har momentnøkkelen??
+[10:41] ⟦Emilie⟧: sjekk skuffa til ⟦Marius⟧ 😅
+[11:15] ⟦Terje⟧: dekkleverandøren har ny selger, ⟦Per Olav Sundby⟧, han kommer innom etter kl 12
+[12:02] ⟦Marius⟧: ⟦Fosse⟧ henter kl 14, husk kvittering på papir
+[12:03] ⟦Terje⟧: og kundewifi har nytt passord: ⟪Solberg2026gjest⟫, heng opp lapp
+[13:50] ⟦Emilie⟧: ⟦Lise Marie⟧ er her nå
+[14:20] ⟦Khalid⟧: kan ⟦Krzysztof⟧ få leiebil fredag? Transiten hans må stå over helga
+[14:22] ⟦Terje⟧: ja, Yarisen er ledig når ⟦Strand⟧ har levert den i morgen tidlig
+=== no-13/styre_og_nemnder.txt
+ROGNLI SOGELAG
+Styret og nemndene 2026 (retta etter årsmøtet 19. februar)
+
+Leiar: ⟦Aslaug Brenden⟧, Bygdevegen 221 – ⟪412 08 953⟫ – ⟪aslaug@brendengard.example⟫
+Nestleiar: ⟦Oddvar Sætre⟧, ⟪oddvar.saetre@online.example⟫
+Kasserar: ⟦Signe-Lise Kjos⟧   ⟪slkjos@gmail.example⟫   (mobil ⟪993 40 172⟫)
+Skrivar: ⟦Torbjørn Ulvestad⟧ («⟦Tobben⟧») ⟪tobben52@hotmail.example⟫
+Styremedlem: ⟦Ragnhild Vik-Olsen⟧ - ⟪post@vik-olsen.example⟫
+Vara: ⟦Håkon Midtbø⟧ (har ikkje e-post, ring ⟪958 20 461⟫)
+
+Årboknemnda
+* ⟦Bjarne M. Holte⟧, redaktør – ⟪bmholte@broadpark.example⟫
+* ⟦Else Karin Røed⟧ – ⟪ekr1949@rognli.example⟫
+* ⟦Gudrun Lien⟧ – ⟪lien.heimen@lyse.example⟫ (felles med mannen)
+
+Tunnemnda
+* ⟦Per Arne Fjeld⟧ – ⟪fjeld@fjeldsag.example⟫
+* ⟦Mehdi Bakhtiari⟧ – ⟪mehdi.b@rognliskule.example⟫
+
+Andre nyttige adresser
+Biblioteket: ⟪bibliotek@rognli.kommune.example⟫
+Trykkeriet (Nordlys Grafisk): ⟪ordre@nordlysgrafisk.example⟫
+Konto for kontingent: ⟪2350.14.78321⟫
+=== no-13/styremote_april.txt
+Rognli sogelag – styremøte tysdag 14. april 2026, kl. 18.00 på Bygdetunet
+
+Til stades: ⟦AB⟧, ⟦OS⟧, ⟦SLK⟧, ⟦TU⟧, ⟦RVO⟧
+Meldt forfall: ⟦Håkon⟧
+
+Sak 12 Rekneskapen 2025
+⟦Signe-Lise⟧ la fram rekneskapen. Overskotet vart 14 230 kr, mest takka vere salet av årboka
+(208 eks. à 220 kr). Godkjend.
+
+Sak 13 Årboka 2026
+⟦Holte⟧ melder at 9 av 14 artiklar er komne inn. Stykket om kvernhusa ved Nordåa manglar enno;
+⟦Oddvar⟧ purrar på ⟦Midtbø⟧. Tilbod frå Nordlys Grafisk: 38 500 kr for 400 eks. Trykkfrist 1. oktober.
+
+Sak 14 Vandring 7. juni
+Turen går frå Rognli kyrkje til husmannsplassen Svenskerud. ⟦Ragnhild⟧ lagar skilt, og ⟦Mehdi⟧ har
+lova å ta bilete. Vegvisar blir lokalhistorikar ⟦Ivar Skogstad⟧ frå Austbygda.
+
+Sak 15 Gåve frå familien ⟦Dahl⟧
+⟦Turid Dahl Engebretsen⟧ har levert to esker med brev og rekningar etter bestefaren, smeden
+⟦Nils Dahl⟧. ⟦Else Karin⟧ registrerer alt i Primus før sommaren.
+
+Sak 16 Ymse
+Grunneigaren ⟦Olav Tveitan⟧ gir løyve til å setje opp infotavla ved Nordåbrua.
+Sjuande klasse til ⟦Mehdi Bakhtiari⟧ vil ha omvising i Skulestova 3. juni.
+
+Neste møte 19. mai heime hos ⟦Aslaug⟧.
+Referent: ⟦T. Ulvestad⟧
+=== no-13/brev_om_gamle_bilder.txt
+Oslo, 28. april 2026
+
+Til Rognli sogelag v/ ⟦Aslaug Brenden⟧
+
+Kjære ⟦Aslaug⟧,
+jeg heter ⟦Marianne Tjelta⟧ og er barnebarnet til ⟦Olga Mathisen⟧, som drev landhandelen på Sørli
+fra 1947 til 1968. Da vi ryddet etter mamma (⟦Borghild⟧) i vinter, dukket det opp et album med
+rundt 60 bilder.
+
+De viser blant annet butikken med Freia-skiltet, et 17. mai-tog forbi meieriet og noe jeg tror er
+tømmerfløting ved Nordåa. Bak på ett står det «⟦Tora⟧ og vesle ⟦Sverre⟧, julen 1950». Jeg aner ikke
+hvem de er – kanskje noen hos dere vet det?
+
+Jeg snakket med ⟦Oddvar Sætre⟧ på telefonen, og han mente at laget kan skanne albumet og levere
+originalene tilbake. Det passer fint. Jeg kommer til bygda i helga 6.–7. juni og blir gjerne med på
+vandringen, om det ikke er fullt.
+
+Porto og utlegg skal dere ikke tenke på. Men hvis dere bruker noe i årboka, vil jeg gjerne ha to
+eksemplarer, og at bildene merkes «utlånt av familien ⟦Mathisen⟧».
+
+Med vennlig hilsen
+⟦Marianne Tjelta⟧
+Kirkeveien 64 B, 0364 Oslo
+⟪mtjelta@outlook.example⟫
+⟪924 17 735⟫
+=== no-14/innkalling_medlemsmote.eml
+Fra: ⟦Marte Elise Johannessen⟧ <⟪marte.johannessen@vestfjord-sykehus.example⟫>
+Sendt: mandag 12. januar 2026 14:06
+Til: ⟦Sørlie, Kenneth⟧ <⟪kensor@vestfjord-sykehus.example⟫>;
+ ⟦El Amrani, Fatima Zahra⟧ <⟪fatela@vestfjord-sykehus.example⟫>;
+ ⟦Pham, Anh Tuan⟧ <⟪anhpha@vestfjord-sykehus.example⟫>;
+ ⟦Birkeland, Hege⟧ <⟪hegbir@vestfjord-sykehus.example⟫>;
+ ⟦Nygård, Trond Are⟧ <⟪trany@vestfjord-sykehus.example⟫>;
+ ⟦Nowak, Ewa⟧ <⟪ewanow@vestfjord-sykehus.example⟫>;
+ ⟦da Costa, Silvia⟧ <⟪silvia.dacosta@privatpost.example⟫>;
+ ⟦Vangen, Line Therese⟧ <⟪ltvangen@online.example⟫>;
+ ⟦Karimi, Mohammad Reza⟧ <⟪mrk@vestfjord-sykehus.example⟫>;
+ ⟦Haug, Ole Kristian⟧ <⟪okhaug@vestfjord-sykehus.example⟫>
+Kopi: NSF Vestfjord <⟪nsf@vestfjord-sykehus.example⟫>; HR medisinsk klinikk <⟪hr.med@vestfjord-sykehus.example⟫>
+Emne: Medlemsmøte om ny turnus, tirsdag 20.01
+
+Hei alle sammen,
+
+arbeidsgiver har sendt forslag til ny grunnturnus for 4B. Vi møtes i møterom Havsula (3. etg.)
+tirsdag 20. januar kl. 15.15 og går gjennom den før drøftingen. Ta gjerne med egne ønsker skriftlig.
+Det blir kaffe og boller.
+
+Vennlig hilsen
+⟦Marte⟧
+hovedtillitsvalgt NSF, tlf. ⟪971 50 286⟫
+=== no-14/notat_droftingsmote.txt
+NOTAT – drøftingsmøte om ny turnus, sengepost 4B (medisin)
+Torsdag 22. januar 2026
+Til stede: enhetsleder ⟦Siv Anette Grønli⟧, HR-rådgiver ⟦Lunde⟧, ⟦MEJ⟧ (NSF), ⟦Hege Birkeland⟧ (verneombud)
+Unntatt offentlighet, jf. offl. § 13.
+
+1. Helgebelastning
+Arbeidsgiver foreslår arbeid hver tredje helg. ⟦Johannessen⟧ viste til at tre ansatte har individuell
+avtale om færre helger, og at avtalene løper ut 2026.
+
+2. Enkeltsaker
+- ⟦Anh Tuan⟧ søker fritak fra nattevakter av helsemessige årsaker. Legeerklæring er levert.
+- ⟦Fatima Zahra⟧ og ⟦Silvia⟧ ønsker langvakter i helg mot fri uka etter. Arbeidsgiver er positiv.
+- ⟦Grønli⟧ mener ⟦Kenneth⟧s ønske om fast fri onsdag ikke kan innfris før sommeren.
+
+3. Bemanning uke 8
+⟦Trond Are⟧ har meldt at to netter mangler dekning. ⟦Ewa⟧ har sagt ja til begge mot overtidsbetaling.
+Ev. leier vi inn fra Manpower (ca. 720 kr timen).
+
+4. Videre framdrift
+⟦Line Therese⟧ lager et alternativt forslag (turnus_4B_⟦vangen⟧_v3.xlsx) innen 30.01.
+Frist for tilbakemelding fra de ansatte er fredag 6. februar kl. 12.
+Nytt møte i uke 7. ⟦Marte⟧ skriver referat.
+=== no-14/krav_lokale_forhandlinger.txt
+UTKAST 2 – Krav til lokale forhandlinger 2026
+NSF ved Vestfjord sykehus HF
+
+Bakgrunn
+Foretaket har 38 ubesatte sykepleierstillinger per 1. mars, de fleste på medisin, akuttmottak og
+intensiv. Vikarbyrå kostet 21,4 mill. kr i 2025. Lønn er et av de viktigste virkemidlene for å
+beholde folk.
+
+Krav
+1. Minstelønn for sykepleiere med 10 års ansiennitet: kr 640 000.
+2. Spesialsykepleiere (ABIOK) og jordmødre: tillegg på kr 25 000.
+3. Kvelds- og nattillegget heves med kr 8 pr. time.
+4. Kompensasjon for forskjøvet vakt på kort varsel: kr 1 500 pr. gang.
+5. Fem studiedager i året for alle i 100 % stilling.
+
+Økonomi
+Samlet ramme anslås til 4,4 % inkl. overheng og glidning.
+
+Framdrift
+15. september: kravet leveres arbeidsgiver
+Uke 41–43: forhandlingsmøter
+1. januar: virkningstidspunkt
+
+Innspill sendes ⟪nsf@vestfjord-sykehus.example⟫ innen 1. september.
+=== no-15/kontaktliste_vinternatt.md
+# Teater Loftet – «Vinternatt på Bryggen»
+## Kontaktliste for ensemble og stab (ikke del utenfor huset)
+
+| Funksjon | Navn | E-post | Mobil |
+|---|---|---|---|
+| Regi | ⟦Vilde Aurora Kaasa⟧ | ⟪vilde@kaasa.example⟫ | ⟪400 17 382⟫ |
+| Inspisient | ⟦Jonas Bergersen⟧ | ⟪jbe@teaterloftet.example⟫ | ⟪938 06 254⟫ |
+| Enken | ⟦Tuva Lindqvist⟧ | ⟪tuvali@gmail.example⟫ | ⟪469 71 830⟫ |
+| Tollbetjenten | ⟦Emil Hjelmeland⟧ | ⟪emil.h_skuespill@hotmail.example⟫ | ⟪917 52 096⟫ |
+| Datteren / kor | ⟦Mariam Sheikh⟧ | ⟪msheikh@outlook.example⟫ | ⟪980 14 627⟫ |
+| Sjømannen | ⟦Sander van der Meer⟧ | ⟪vdm@online.example⟫ | ⟪454 39 018⟫ |
+| Lys og lyd | ⟦Adrian Czarnecki⟧ | ⟪adrian@lydverket.example⟫ | ⟪902 33 417⟫ |
+| Kostyme | ⟦Henriette Skaug⟧ | ⟪familienskaug@lyse.example⟫ | ⟪952 80 146⟫ |
+| Kasse og kiosk | ⟦Leif Arne Tveit⟧ | ⟪latveit@teaterloftet.example⟫ | ⟪414 62 709⟫ |
+| Billettkontor | (felles) | ⟪billett@teaterloftet.example⟫ | ⟪55 31 80 40⟫ |
+| Rekvisittleie | Scenekraft AS | ⟪post@scenekraft.example⟫ | ⟪55 90 12 00⟫ |
+=== no-15/proveplan_uke9.txt
+PRØVEPLAN UKE 9 – «Vinternatt på Bryggen»
+Scenen i Olav Kyrres gate 31, inngang fra bakgården
+
+Mandag 23.2 kl. 17–21
+1. akt, scene 1–4. Med: ⟦Tuva⟧, ⟦Emil⟧ og koret. ⟦Mariam⟧ går kl. 20.30.
+
+Tirsdag 24.2
+Ingen prøve. Kostymeprøve for ⟦Mariam⟧ og ⟦Sander⟧ hos ⟦Henriette⟧ kl. 18.
+
+Onsdag 25.2 kl. 18–22
+2. akt. ⟦Sander⟧ uten manus fra nå! Ny statist, ⟦Lars Erik Oma⟧, møter for første gang.
+
+Torsdag 26.2 kl. 16–22
+Lyssetting (⟦AC⟧ + ⟦JB⟧). Ingen skuespillere.
+
+Fredag 27.2 kl. 17–21
+Gjennomgang av hele stykket. Notater fra ⟦VAK⟧ etterpå, ta med blyant.
+
+Lørdag 28.2 kl. 11–15
+Scenografidugnad. Vi trenger tre til som kan male. Pizza fra Peppes.
+
+Husk:
+- Billettsalget åpner mandag 2. mars. Voksen 250 kr, barn og honnør 180 kr.
+- Premiere lørdag 14. mars kl. 19.00.
+- Sykdom meldes til inspisienten på SMS, ikke i gruppa.
+=== no-15/bestilling_scenekraft.txt
+Til: ⟪post@scenekraft.example⟫
+Fra: ⟪jbe@teaterloftet.example⟫
+Emne: Bestilling til «Vinternatt på Bryggen»
+
+Hei,
+vi vil gjerne leie følgende fra 9. til 30. mars:
+
+1 stk  røykmaskin Antari Z-350 m/ 5 l væske       1 450 kr
+4 stk  LED PAR-lamper med bøyler                  à 180 kr
+1 stk  DMX-bord, 24 kanaler                         600 kr
+2 stk  trådløse myggsett (Sennheiser)             à 450 kr
+
+Vi regner med 15 % kulturrabatt slik som i fjor. Det var ⟦Kristoffer⟧ som hjalp oss da, hils!
+Kan dere levere mandag 9. mars mellom kl. 15 og 18? Inngang fra bakgården i Olav Kyrres gate 31.
+Ring ⟦Adrian⟧ på ⟪902 33 417⟫ når bilen er framme. Får dere ikke tak i ⟦Czarnecki⟧, prøv
+⟦Leif Arne⟧ i billettluka, ⟪55 31 80 40⟫.
+
+Faktura sendes til ⟪latveit@teaterloftet.example⟫ og merkes «prosjekt 26-02».
+Kan dere også gi pris på leie av en gammel skipslanterne (elektrisk)? Regissøren er helt bestemt
+på at vi må ha en.
+
+Vennlig hilsen
+⟦Jonas Bergersen⟧
+inspisient, Teater Loftet
+=== no-16/kontakter_resepsjon.vcf
+BEGIN:VCARD
+VERSION:3.0
+N:⟦de Lange⟧;⟦Benedicte⟧;;;
+FN:⟦Benedicte de Lange⟧
+ORG:Elvebakken Fysioterapi
+TITLE:Daglig leder / fysioterapeut
+EMAIL;TYPE=WORK:⟪bdl@elvebakkenfysio.example⟫
+TEL;TYPE=CELL:⟪+47 930 14 268⟫
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:⟦Nordli⟧;⟦Siri⟧;;;
+FN:⟦Siri Nordli⟧
+ORG:Elvebakken Fysioterapi
+TITLE:Manuellterapeut
+EMAIL;TYPE=WORK:⟪siri@elvebakkenfysio.example⟫
+TEL;TYPE=CELL:⟪+47 997 20 541⟫
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:⟦Kleven⟧;⟦Håvard⟧;;;
+FN:⟦Håvard Kleven⟧
+ORG:Elvebakken Fysioterapi
+EMAIL;TYPE=WORK:⟪hkl@elvebakkenfysio.example⟫
+TEL;TYPE=CELL:⟪+47 458 63 917⟫
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:⟦Sharma⟧;⟦Priyanka⟧;;;
+FN:⟦Priyanka Sharma⟧
+ORG:Elvebakken Fysioterapi
+EMAIL;TYPE=HOME:⟪pri.sharma@gmail.example⟫
+TEL;TYPE=CELL:⟪+47 413 05 772⟫
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:⟦Hatlen⟧;⟦Solveig⟧;⟦Margrethe⟧;;
+FN:⟦Solveig Margrethe Hatlen⟧
+TITLE:Psykomotorisk fysioterapeut (vikar)
+EMAIL:⟪smh@hatlen.example⟫
+TEL;TYPE=CELL:⟪+47 948 31 206⟫
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:⟦Aune⟧;⟦Morten⟧;;Dr.;
+FN:Dr. ⟦Morten Aune⟧
+ORG:Elvebakken Legesenter
+EMAIL;TYPE=WORK:⟪maune@elvebakkenlege.example⟫
+TEL;TYPE=WORK:⟪+47 33 05 81 00⟫
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:⟦Sirbu⟧;⟦Nicolae⟧;;;
+FN:⟦Nicolae Sirbu⟧
+NOTE:Vaktmester\, ring etter kl. 14
+EMAIL:⟪nicu.vaktmester@yahoo.example⟫
+TEL;TYPE=CELL:⟪+47 462 90 358⟫
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:;;;;
+FN:Hjelpemiddelsentralen
+ORG:NAV Vestfold
+EMAIL:⟪hjelpemidler.vestfold@nav.example⟫
+TEL:⟪+47 33 41 70 60⟫
+END:VCARD
+=== no-16/sms_utsending.log
+2026-03-02 07:00:01 INFO   Starter utsending av timepåminnelser for tirsdag 03.03.2026
+2026-03-02 07:00:01 INFO   Gateway https://sms.fjellpost.example/v3  bruker=⟪elvebakken_api⟫
+2026-03-02 07:00:02 INFO   8 avtaler funnet
+2026-03-02 07:00:02 SENDT  ⟪+4741893027⟫  08:00  ⟦Yilmaz, Ahmed⟧  (beh. ⟦SN⟧)
+2026-03-02 07:00:03 SENDT  ⟪+4795530816⟫  08:45  ⟦Haugland, Berit⟧  (beh. ⟦SN⟧)
+2026-03-02 07:00:03 SENDT  ⟪+4792714460⟫  09:00  ⟦Enger, Pia Charlotte⟧  (beh. ⟦PS⟧)
+2026-03-02 07:00:04 FEIL   ⟪+474005812⟫   09:30  ⟦Bakken, Jorunn⟧: ugyldig nummer (7 siffer)
+2026-03-02 07:00:04 SENDT  ⟪+4747126593⟫  10:15  ⟦Rahimi, Shabnam⟧  (beh. ⟦HKL⟧)
+2026-03-02 07:00:05 HOPPET -             11:00  ⟦Moen, Kjell Ivar⟧: ingen mobil registrert, ring manuelt
+2026-03-02 07:00:05 SENDT  ⟪+4793058124⟫  12:30  ⟦Lothe, Ronja⟧  (beh. ⟦Kleven⟧)
+2026-03-02 07:00:06 SENDT  ⟪+4748260971⟫  14:00  ⟦Vestby, Odd Magne⟧  (beh. ⟦BdL⟧)
+2026-03-02 07:00:06 INFO   Ferdig: 6 sendt, 1 feilet, 1 hoppet over. Kostnad 4,14 kr
+2026-03-02 07:14:37 SVAR   ⟪+4795530816⟫: «Kan jeg få time torsdag i stedet? Mvh ⟦Berit⟧»
+2026-03-02 07:41:02 SVAR   ⟪+4792714460⟫: «Ok, sees. ⟦Pia⟧»
+2026-03-02 08:03:19 SVAR   ⟪+4748260971⟫: «STOPP»
+2026-03-02 08:03:19 INFO   Reservasjon registrert for ⟦Vestby, Odd Magne⟧
+=== no-16/beskjedbok_uke10.txt
+BESKJEDBOK – resepsjonen, uke 10
+
+Mandag 2.3
+- ⟦Håvard⟧ er på kurs i Trondheim onsdag–fredag. Flytt timene hans til ⟦Priyanka⟧ der det går.
+- Fru ⟦Haugland⟧ vil bytte fra tirsdag til torsdag. Satt opp 13.15 hos ⟦Siri⟧.
+- Dr. ⟦Aune⟧ etterlyser epikrise for ⟦Kjell Ivar Moen⟧. ⟦Benedicte⟧ sender den.
+- Ny kode på nøkkelboksen: ⟪7319⟫
+
+Tirsdag 3.3
+- ⟦Nicolae⟧ bytter lysrør i sal 2 etter kl. 16.
+- Ny pasient: ⟦Ingeborg Stensrud-Larsen⟧, f.nr. ⟪09845812345⟫, skulder, henvist fra legesenteret.
+- ⟦Shabnam⟧ spurte om vi tar Vipps. Ja, nummeret står på lappen ved terminalen.
+- Bestill mer Theraband (gul og rød) og 2 pakker Leukotape fra Alfacare.
+
+Onsdag 4.3
+- Terminalen ute av drift fra kl. 10. Send faktura på e-post i stedet.
+- ⟦Jorunn⟧ hadde feil nummer i systemet, riktig er ⟪400 58 129⟫.
+- ⟦SMH⟧ er syk, ring pasientene hennes (lista ligger i permen).
+
+Husk til personalmøtet fredag: ferieplan, påskestengt 2.–6. april, ny Moccamaster (ca. 2 500 kr).

@@ -1,0 +1,31 @@
+> harewire "new post about old bikes"
+
+  ✓ file.list .  3 lines
+  ✓ file.list posts  3 lines
+  ✓ file.read posts/index.md  5 lines
+  ✓ file.write posts/2026-12-23-old-bikes.md  wrote 68 bytes to posts/2026-12-23-old-bikes.md
+  ✓ file.edit posts/index.md  changed 1 place in posts/index.md
+
+  finished, not checked  1 step · 0.1 s
+  files: posts/2026-12-23-old-bikes.md (new), posts/index.md
+  Say more: harewire chat 8 "…"
+
+--- the answer
+Done without a model, the way it was done before (habit 2).
+
+posts/2026-12-23-old-bikes.md (new)
+  + ---
+  + title: Old bikes
+  + date: 2026-12-23
+  + draft: true
+  + ---
+  + 
+  + # Old bikes
+  + 
+
+posts/index.md
+  + - [Old bikes](2026-12-23-old-bikes.md)
+
+Not what you wanted? harewire undo last, and ask again. Then the model does it.
+
+--- exit 0

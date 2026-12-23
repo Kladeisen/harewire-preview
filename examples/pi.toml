@@ -1,0 +1,30 @@
+# A real model through pi's agent loop. Needs OPENCODE_GO_API_KEY in the environment, and
+# `npm ci --ignore-scripts` once in ../adapters/pi.
+# Same task, same tools, same policy and store as scripted.toml: only [loop] differs.
+
+[loop]
+use = "loop.pi"
+# --permission: node itself refuses this process file writes and child processes.
+command = ["node", "--permission", "--allow-net", "--allow-fs-read=../adapters/pi", "../adapters/pi/loop-pi.mjs"]
+env = ["OPENCODE_GO_API_KEY"]  # handed to this plugin only
+[loop.config]
+provider = "opencode-go"
+model = "deepseek-v4.1-flash"
+key_env = "OPENCODE_GO_API_KEY"
+
+[policy]
+use = "policy.grants"
+
+[store]
+use = "store.sqlite"
+[store.config]
+path = "harewire.db"
+
+[[tool]]
+use = "file.read"
+
+[[tool]]
+use = "file.write"
+
+[[tool]]
+use = "shell"
