@@ -50,7 +50,7 @@ fn idle_run_cannot_take_back_another_runs_work() {
     wait_for("the idle command", || testbed.dir.join(".harewire/ready").exists().then_some(()));
     let mut second = testbed.command(&["make my changes"]).spawn().unwrap();
     let mut output = BufReader::new(second.stderr.take().unwrap());
-    let waiting = (&mut output).lines().any(|l| l.unwrap().contains("Waiting for another run"));
+    let waiting = (&mut output).lines().any(|l| l.unwrap().contains("Waiting for another session"));
     fs::write(testbed.dir.join(".harewire/finish"), "").unwrap();
     for child in [first, second] {
         let ran = child.wait_with_output().unwrap();

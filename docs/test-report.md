@@ -56,8 +56,15 @@ One job for each plugin, four tries with it and four without. The plugins have b
 
 Mask misses names that are not on its list. Its [own page](../plugins/mask/README.md) says how many.
 
+## The window
+
+New in 0.2.0 and tried on 24 December. Programs clicked through it in Edge, with a played model and with DeepSeek V4.1 Flash. The real model
+mended the same two planted faults in a small Python file in 6 of 6 jobs, for about $0.001 each. That says that the window works, not how
+good the model is. Reviews by AI agents before the release led to 58 repairs, some of them to the tests.
+
 ## What is weak
 
+- **The window is a day old.** People have hardly used it. Only Edge was tried. Without Edge it opens in your usual browser, and nobody has tried that.
 - **One model, and jobs that a program made up.** Real work has rules that nobody wrote down.
 - **Few tries.** With three or four, luck can look like help.
 - **A green check is only as good as the check.** In the job for the fence the model often bent the program to please a wrong test.

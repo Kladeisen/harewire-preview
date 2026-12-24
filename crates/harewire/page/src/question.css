@@ -1,0 +1,144 @@
+/* The question: amber all round, so that nothing else looks like it. */
+.ask {
+  margin-block: 14px 8px;
+  padding: 14px 17px 9px;
+  border: 1px solid color-mix(in srgb, var(--lamp) 62%, transparent);
+  border-radius: 12px;
+  background: rgb(var(--sheet) / var(--glass));
+  box-shadow: 0 14px 40px rgb(4 10 18 / 0.26);
+}
+.ask header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.ask h3 {
+  min-width: 0;
+  font: 500 1.1875rem/1.35 var(--display);
+  overflow-wrap: anywhere;
+}
+.ask h4 {
+  margin: 10px 0 4px;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.since {
+  margin-left: auto;
+  color: var(--soft);
+  font-size: 0.8438rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ask > p {
+  color: var(--soft);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.ask > .missing {
+  color: var(--warm);
+}
+.ask .why {
+  color: var(--ink);
+}
+/* It wants out of the fence. */
+.opens {
+  display: grid;
+  gap: 3px;
+  margin-top: 9px;
+  padding: 8px 12px 9px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--lamp) 24%, transparent);
+  font-size: 0.9062rem;
+  font-weight: 550;
+}
+.opens p {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+}
+.exact {
+  display: grid;
+  gap: 7px;
+  margin: 9px 0 7px;
+}
+.exact > * {
+  min-width: 0;
+}
+.exact pre {
+  max-height: 300px;
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.exact .arg pre {
+  font-size: 0.8125rem;
+}
+.exact.all :is(pre, .lines) {
+  max-height: none;
+}
+.sent summary {
+  width: max-content;
+  color: var(--soft);
+  font-size: 0.8438rem;
+  cursor: pointer;
+}
+.sent > div {
+  display: grid;
+  gap: 7px;
+  padding-top: 7px;
+}
+.answers {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.answers > button {
+  display: grid;
+  grid-template-columns: 178px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: baseline;
+  width: calc(100% + 12px);
+  margin: 0 -6px;
+  padding: 7px 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.answers > button:last-child {
+  border-bottom: 0;
+}
+.answers > button:enabled:hover {
+  background: var(--hover);
+}
+.answers button[aria-disabled],
+.answers.early > button {
+  opacity: 0.55;
+}
+.answers b {
+  font-weight: 600;
+}
+.answers span {
+  color: var(--soft);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.answers > .fine {
+  padding: 8px 0 4px;
+}
+.instead {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0 5px;
+}
+.instead label {
+  font-weight: 600;
+}
+.instead > div {
+  display: flex;
+  gap: 7px;
+}
+.instead input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--solid);
+}

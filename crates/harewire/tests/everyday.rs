@@ -396,8 +396,8 @@ fn a_conversation_goes_on_from_one_command() {
         let asked = seen.lock().unwrap().len();
         for (words, why) in [
             (&["chat", "what is my name?"][..], "harewire chat last"),
-            (&["chat", "99", "what is my name?"], "no run `99`"),
-            (&["chat", "1"], "harewire chat <run> \"and this\""),
+            (&["chat", "99", "what is my name?"], "no session `99`"),
+            (&["chat", "1"], "harewire chat <session> \"and this\""),
         ] {
             let ran = testbed.call(words);
             assert!(ran.code == 2 && ran.err.contains(why), "{l} {words:?}: {}", ran.err);
@@ -437,4 +437,34 @@ fn help_about_one_command_and_show_without_a_run_are_no_mistakes() {
     let (last, none) = (testbed.call(&["show", "last"]), testbed.call(&["show"]));
     assert!(none.code == 0 && none.out.contains("say something nice"), "{}{}", none.out, none.err);
     assert_eq!(none.out, last.out);
+}
+
+/// `runs` is the old name of `sessions`. It works as before, and only the new one is shown.
+#[test]
+fn sessions_and_runs_are_the_same_command() {
+    let testbed = does("loop.native", FILES, vec![]);
+    let same = |more: &[&str]| {
+        let call = |name: &str| testbed.call(&[&[name], more].concat());
+        let (new, old) = (call("sessions"), call("runs"));
+        assert_eq!((new.code, &new.out, &new.err), (old.code, &old.out, &old.err), "{more:?}");
+        new
+    };
+    assert!(same(&[]).out.contains("No sessions in this project yet"));
+    for n in 1..=21 {
+        assert_eq!(testbed.call(&[&format!("say something nice, number {n}")]).code, 0);
+    }
+    let (some, all) = (same(&[]), same(&["--all"]));
+    assert!(some.code == 0 && some.out.contains("1 older ones. `harewire sessions --all` shows them"), "{}", some.out);
+    assert!(all.code == 0 && all.out.contains("number 1\n") && !all.out.contains("older ones"), "{}", all.out);
+
+    let help = testbed.call(&["--help"]).out;
+    assert!(help.contains("harewire sessions [--all]") && !help.contains("harewire runs"), "{help}");
+    for (typed, meant) in [("sesions", "sessions"), ("rnus", "sessions")] {
+        let ran = testbed.call(&[typed]);
+        assert!(ran.code == 2 && ran.err.contains(&format!("Did you mean `harewire {meant}`")), "{typed}: {}", ran.err);
+        assert_eq!(testbed.call(&["help", meant]).out, help);
+    }
+    assert_eq!(testbed.call(&["help", "runs"]).out, help);
+    let alone = testbed.call(&["run"]);
+    assert!(alone.code == 2 && !alone.err.contains("there is no command `run`"), "{}", alone.err);
 }

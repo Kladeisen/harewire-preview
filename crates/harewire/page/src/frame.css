@@ -1,0 +1,381 @@
+/* The frame: sessions on the left, the talk in the middle, one status line under everything. */
+#app {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / 256px minmax(0, 1fr);
+}
+.main {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+/* There is no sheet of paper. The column brings its own veil, and takes it along when a panel opens beside it. */
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--veil) / 0) 0,
+    rgb(var(--veil) / 0) calc(50% - var(--col) / 2 - 190px),
+    rgb(var(--veil) / var(--deep)) calc(50% - var(--col) / 2 + 10px),
+    rgb(var(--veil) / var(--deep)) calc(50% + var(--col) / 2 - 10px),
+    rgb(var(--veil) / 0) calc(50% + var(--col) / 2 + 190px)
+  );
+}
+.foot,
+.hello,
+.ideas {
+  padding-inline: var(--edge);
+}
+
+/* ---- sessions, one line each ---- */
+.side {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: rgb(var(--side) / var(--thick));
+  backdrop-filter: blur(16px) saturate(1.15);
+}
+.brand {
+  padding: 15px 12px 8px;
+}
+.brand h1 {
+  padding: 0 4px 11px;
+  font: 500 1.3125rem/1.3 var(--display);
+  letter-spacing: 0.01em;
+}
+.new {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--fill);
+  font-weight: 500;
+}
+.new:hover,
+.row:hover {
+  background: var(--hover);
+}
+.find {
+  position: relative;
+  margin: 0 12px 8px;
+}
+.find .icon {
+  position: absolute;
+  left: 8px;
+  top: 7px;
+  color: var(--soft);
+  pointer-events: none;
+}
+.find input {
+  width: 100%;
+  height: 32px;
+  padding: 0 8px 0 31px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+}
+.find input:is(:hover, :focus) {
+  background: var(--fill);
+}
+.find input::placeholder,
+.box textarea::placeholder,
+.instead input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.where {
+  margin: 0 12px;
+  padding: 8px 4px 9px;
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+.where code {
+  display: block;
+  color: var(--ink);
+  font-size: 0.78rem;
+}
+.runs {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 8px 12px;
+  scrollbar-width: thin;
+}
+.runs h2 {
+  padding: 11px 8px 3px;
+  font: 400 0.75rem/1.4 var(--body);
+  color: var(--soft);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+.row small {
+  flex: none;
+  min-width: 1.1em;
+  color: var(--soft);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.row b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row span {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.row :is(i, em) {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.row i {
+  color: var(--ink);
+}
+[data-theme="dark"] .row i {
+  color: var(--warm);
+}
+.row[aria-current] {
+  background: var(--hover);
+}
+.row[aria-current] b {
+  font-weight: 550;
+}
+.none {
+  padding: 10px 8px;
+  color: var(--soft);
+}
+.more.quiet {
+  margin: 8px;
+}
+
+/* ---- how it goes, and the buttons that open something ---- */
+.top {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  min-height: 46px;
+  padding: 7px 14px;
+  pointer-events: none;
+}
+.how {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgb(var(--sheet) / var(--glass));
+  backdrop-filter: blur(12px);
+  font: 500 0.8438rem/1.3 var(--body);
+  white-space: nowrap;
+}
+.how:empty {
+  display: none;
+}
+.tools {
+  position: absolute;
+  z-index: 4;
+  top: 9px;
+  right: 14px;
+  display: flex;
+  gap: 6px;
+}
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgb(var(--sheet) / var(--glass));
+  backdrop-filter: blur(12px);
+  font-size: 0.8438rem;
+}
+.tool:hover {
+  background: rgb(var(--sheet));
+}
+.tool[aria-expanded="true"] {
+  background: var(--ink);
+  color: var(--solid);
+  border-color: var(--ink);
+}
+.only-small {
+  display: none;
+}
+
+/* ---- first look: only the place, a question and the box ---- */
+[data-view="home"] .sheet {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: radial-gradient(
+      closest-side,
+      rgb(var(--veil) / calc(var(--deep) + 0.06)) 45%,
+      rgb(var(--veil) / 0)
+    )
+    50% 50% / 1240px 720px no-repeat;
+}
+[data-view="home"] .talk {
+  display: none;
+}
+.hello {
+  margin: auto 0 0;
+  text-align: center;
+}
+.hello h2 {
+  margin-bottom: 8px;
+  font: 400 clamp(1.75rem, 1.2rem + 1.5vw, 2.35rem) / 1.15 var(--display);
+  letter-spacing: -0.005em;
+}
+.hello > p {
+  font-size: 1rem;
+}
+.promise {
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  max-width: 100%;
+  margin: 12px auto 0;
+  text-align: left;
+}
+.promise li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: baseline;
+}
+.promise .mark {
+  color: inherit;
+  align-self: center;
+}
+.ideas {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 0 0 auto;
+  padding-top: 18px;
+  padding-bottom: 20px;
+}
+.ideas p {
+  font-size: 0.875rem;
+}
+.ideas ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+}
+.ideas li {
+  max-width: 100%;
+}
+.ideas button {
+  padding: 6px 13px 7px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgb(var(--sheet) / var(--glass));
+  font-size: 0.8438rem;
+}
+.ideas button:hover {
+  background: rgb(var(--sheet));
+}
+
+/* ---- one quiet line that says what the picture shows ---- */
+.strip {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 28px;
+  padding: 0 8px;
+  border-top: 1px solid var(--line);
+  background: rgb(var(--side) / calc(var(--thick) + 0.12));
+  backdrop-filter: blur(16px);
+  font-size: 0.78rem;
+}
+.strip ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 3px;
+  min-width: 0;
+}
+.strip button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 25px;
+  padding: 0 9px 0 8px;
+  border-radius: 5px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.strip button:is(:hover, :focus-visible) {
+  background: var(--hover);
+  color: var(--ink);
+}
+.strip .on button {
+  color: var(--ink);
+}
+.lampling {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--soft);
+}
+.on .lampling {
+  background: var(--lamp);
+  border-color: var(--lamp);
+}
+.passed .lampling {
+  background: var(--good);
+  border-color: var(--good);
+}
+.failed .lampling {
+  background: var(--bad);
+  border-color: var(--bad);
+}
+.gauge {
+  flex: none;
+  width: 34px;
+  height: 7px;
+  border: 1px solid var(--soft);
+}
+.gauge i {
+  display: block;
+  height: 100%;
+  background: var(--lamp);
+}

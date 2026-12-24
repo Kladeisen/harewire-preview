@@ -30,6 +30,13 @@ pub struct Model {
     /// Sent along in every request as it is, such as `{ reasoning_effort = "low" }`.
     #[serde(default, skip_serializing_if = "Map::is_empty")]
     pub extra: Map<String, Value>,
+    /// The words it knows for `reasoning_effort`, if the list of models does not know them or is wrong. Not for the loop, so
+    /// the digest of a setup does not change with them.
+    #[serde(default, skip_serializing)]
+    pub levels: Option<Vec<String>>,
+    /// It is not in the config itself: another model of the provider in this section. See `crate::catalogue`.
+    #[serde(skip)]
+    pub of: Option<String>,
 }
 
 impl Model {

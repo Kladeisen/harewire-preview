@@ -1,7 +1,6 @@
 //! A run on the terminal: text as it streams, one line per tool, and the questions a person has to answer.
 
 use crate::diff::{count, diff};
-use crate::plugins::files::{self, edited};
 use crate::plugins::policies::needs_ok;
 use crate::skills;
 use crate::term::{self, one_line, safe};
@@ -126,24 +125,13 @@ impl Screen {
 
     /// What the call would do, as a person wants to see it. Complete; the caller cuts.
     fn preview(&self, q: &Question) -> Vec<String> {
-        let text = |k: &str| q.args[k].as_str();
         let mut lines = vec![];
-        let change = match (q.tool, text("path"), text("content"), text("old"), text("new")) {
-            ("file.write", Some(path), Some(content), ..) => match file_now(q.workspace, path) {
-                Ok(before) => Some((before.unwrap_or_default(), content.to_string())),
-                Err(why) => {
-                    lines.push(self.paint(YELLOW, &format!("! {why}")));
-                    None
-                }
-            },
-            ("file.edit", Some(path), _, Some(old), Some(new)) => {
-                let before = file_now(q.workspace, path).ok().flatten().unwrap_or_default();
-                edited(&before, old, new, q.args["all"] == true).ok().map(|(after, _)| (before, after))
-            }
-            _ => None,
-        };
-        if let Some((before, after)) = change {
-            let shown = self.show_diff(&before, &after);
+        if let Some(Err(why)) = &q.preview {
+            lines.push(self.paint(YELLOW, &format!("! {}", safe(why))));
+        }
+        if let Some(Ok(Preview { before, after })) = &q.preview {
+            let before = before.as_deref().unwrap_or_default();
+            let shown = self.show_diff(before, after);
             return match (shown.is_empty(), before == after) {
                 (false, _) => shown,
                 (true, true) => vec![self.dim("(no change)")],
@@ -209,7 +197,7 @@ impl Default for Screen {
 }
 
 /// Some text with its name in front. Lines after the first are marked, so none of them can pass for another argument.
-fn labelled(name: &str, text: &str) -> Vec<String> {
+pub(crate) fn labelled(name: &str, text: &str) -> Vec<String> {
     let text = safe(text);
     match text.contains('\n') {
         false => vec![format!("{name}{text}")],
@@ -218,24 +206,6 @@ fn labelled(name: &str, text: &str) -> Vec<String> {
             std::iter::once(first.trim().to_string()).chain(text.lines().map(|l| format!("| {l}"))).collect()
         }
     }
-}
-
-/// The text of a workspace file as it is now, `None` if there is none. Found the way the file tools find it: a
-/// question must not open anything the call itself could not.
-fn file_now(workspace: &Path, path: &str) -> Result<Option<String>, String> {
-    let root = files::root(workspace)?;
-    let full = files::resolve(&root, path)?;
-    let Ok(meta) = full.metadata() else { return Ok(None) };
-    if !meta.is_file() {
-        return Err("that is not a file".into());
-    }
-    let size = meta.len();
-    if size > files::MAX {
-        return Err(format!("the file there now is too big to show ({size} bytes). All of it is replaced"));
-    }
-    let bytes = std::fs::read(&full).map_err(|e| format!("the file there now cannot be read: {e}"))?;
-    let text = crate::encoding::read(&bytes).map(|(text, _)| text);
-    text.map(Some).ok_or_else(|| format!("the file there now is not text ({size} bytes). All of it is replaced"))
 }
 
 /// Where a call runs, for one line. Nothing if there is no fence.
@@ -251,7 +221,7 @@ pub fn fenced(needs: Option<&str>) -> &'static str {
 }
 
 /// What opening the fence comes to, in words that can be read in passing.
-fn opens(needs: &str) -> [&'static str; 2] {
+pub(crate) fn opens(needs: &str) -> [&'static str; 2] {
     match needs {
         "internet" => [
             "It wants the INTERNET. It can then send whatever lies in this folder to anyone.",
@@ -517,22 +487,25 @@ impl Frontend for Screen {
         }
         // Something that cannot be remembered can only be answered for this once.
         let far = !q.covers.is_empty();
-        let (r, p) = (self.bold("r"), self.bold("p"));
-        let more =
-            format!("   {r} this run   {p} this project   {}", self.dim(&format!("(r, p: {})", one_line(q.covers))));
+        let (s, p) = (self.bold("s"), self.bold("p"));
+        let more = format!(
+            "   {s} this session   {p} this project   {}",
+            self.dim(&format!("(s, p: {})", one_line(q.covers)))
+        );
         let mut more = if far { more } else { "   this one can only be answered for now".into() };
         if !q.wider.is_empty() {
             more += &format!("\n    {} {}, from now on in this project", self.bold("f"), one_line(q.wider));
         }
         let menu = [if opening.is_some() { ('o', "open it, once") } else { ('y', "once") }, ('n', "no")];
         let mut keys = String::from(if opening.is_some() { "on" } else { "yn" });
-        keys += if far { "rp" } else { "" };
+        // `r` was the key while a session was called a run. Whoever is used to it can go on with it.
+        keys += if far { "srp" } else { "" };
         keys += if q.wider.is_empty() { "" } else { "f" };
         let key = self.choose(&all, &menu, &more, &keys, stop);
         let word = match key {
             Some('y') => "once",
             Some('o') => "open it, once",
-            Some('r') => "this run",
+            Some('s' | 'r') => "this session",
             Some('p') => "this project",
             Some('f') => "anything in the fence",
             Some(_) => "no",
@@ -542,7 +515,7 @@ impl Frontend for Screen {
         match key {
             Some('y' | 'o') => Answer::Once,
             Some('f') => Answer::Wider,
-            Some('r') => Answer::Run,
+            Some('s' | 'r') => Answer::Run,
             Some('p') => Answer::Project,
             Some(_) => Answer::No(term::line("    what instead? (Enter: nothing) ").unwrap_or_default()),
             None => Answer::No(String::new()), // cancelled; the core sees that first
@@ -705,6 +678,7 @@ mod tests {
             args: &args,
             subject,
             workspace,
+            preview: crate::plugins::files::write_preview(&args, workspace),
             why: "",
             covers: "",
             needs: None,

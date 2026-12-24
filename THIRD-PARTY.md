@@ -148,6 +148,15 @@ These entries reach the lockfile through `sqlite-wasm-rs`. The Windows build doe
 | `web-streams-polyfill` | 3.3.3 | MIT |
 | `ws` | 8.23.4 | MIT |
 
+## Data (1)
+
+| Data | Version | License |
+|---|---|---|
+| [models.dev](https://github.com/anomalyco/models.dev) | 2026-12-23 | MIT |
+
+`crates/harewire/src/models.json` holds a part of that list. Copyright (c) 2025 models.dev. The terms are those
+in [LICENSE](LICENSE), with that copyright line. `harewire models --refresh` fetches the list of today.
+
 ## Regenerate this list
 
 Use Python 3.11 or later. From the repository root, point the script at the Cargo registry

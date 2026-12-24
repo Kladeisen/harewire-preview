@@ -1,8 +1,11 @@
 # Harewire
 
-Harewire is a terminal program for Windows 11. Give a language model a job
-in a folder, such as turning meeting notes into a list of actions. Review
-the files it changes, run a check of your own and undo the edits if needed.
+Harewire is a local agent for Windows 11. It works in the terminal and, new and
+early, in a window. Give a language model a job in a folder, such as turning
+meeting notes into a list of actions. Review the files it changes, run a check
+of your own and undo the edits if needed.
+
+![The window of Harewire: a model wants to change a file, and the question shows the whole change](docs/app.jpg)
 
 You can also give two setups the same job in separate copies. For example,
 try a coding task with and without a shell tool. Use the same test command
@@ -15,6 +18,7 @@ a mature tool is the safer choice.
 
 **[Try your first job](TRY-IT.md)** in Windows PowerShell 5.1. The walkthrough
 works with your own model or a fixed script. [Tell me how it went](FEEDBACK.md).
+If you have 0.1.0, please update. [What changed](CHANGES.md) says why.
 
 ## Before you start
 
@@ -67,6 +71,20 @@ Check the proposed write before pressing `y`. Run `& $hw undo` to take it back.
 Use `& $hw doctor` if the model cannot answer. The [walkthrough](TRY-IT.md)
 explains the cost, the local model settings and how to work offline.
 
+## In a window
+
+```powershell
+& $hw app
+```
+
+This opens a window for the folder you are in, with its sessions on the left and the talk in
+the middle. You choose the model and how hard it thinks, answer its questions with the whole
+command or the whole change in front of you, and take changes back. It is the same program with
+the same sessions, so you can go on in the terminal. Comparing setups and practice are only in the terminal.
+
+The window came with 0.2.0. Programs have tested it a lot, and people hardly at all. It is a page that
+Harewire serves on this PC only, shown by Edge. The [user guide](docs/user-guide.md#in-a-window) says who can get in and what Edge does on its own.
+
 ## The fence
 
 Without a fence, "may I run this command?" is a hard question, because a command can do anything.
@@ -109,13 +127,15 @@ and birth dates are always sent. To write a plugin of your own, see the
 
 ## Explore the project
 
-- The [user guide](docs/user-guide.md) covers permissions, run history, copies,
+- The [user guide](docs/user-guide.md) covers permissions, session history, copies,
   comparisons and MCP servers.
 - The [plugin API](docs/plugin-api.md) describes how to replace a tool, policy,
   loop, store or snapshot plugin. See the [word counter](examples/third-party/word-count.mjs)
   for a small external tool.
 - `crates/harewire/` contains the commands, built-in plugins and integration tests.
-  `crates/harewire-core/` manages runs and defines the plugin contracts.
+  The window's page is in `crates/harewire/page/`, in plain JavaScript, and
+  [this agreement](docs/development/app-contract.md) says how it talks to the program.
+  `crates/harewire-core/` manages sessions and defines the plugin contracts.
 - `adapters/pi/` provides the optional pi loop. The [test instructions](docs/test-report.md#repeat-the-offline-tests)
   include its Node setup and the offline tasks in `evals/`.
 

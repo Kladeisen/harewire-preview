@@ -16,9 +16,11 @@ pub struct Question<'a> {
     /// The value of the tool's `subject` argument, such as the command line.
     pub subject: Option<&'a str>,
     pub workspace: &'a Path,
+    /// What the tool proposes to change, if it offers a preview.
+    pub preview: Option<Result<Preview, String>>,
     /// Why the policy did not decide this alone.
     pub why: &'a str,
-    /// What "this run" and "this project" would cover, in words. Empty if only this one call can be answered.
+    /// What "this session" and "this project" would cover, in words. Empty if only this one call can be answered.
     pub covers: &'a str,
     /// What the call wants besides the workspace, in one word. Empty: nothing, it stays in the fence. None: there is no fence.
     pub needs: Option<&'a str>,

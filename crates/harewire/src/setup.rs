@@ -21,7 +21,8 @@ pub struct Plan {
     pub toml: &'static str,
 }
 
-/// Prices and addresses from the providers' own pages, 2026-12-22.
+/// Prices and addresses from the providers' own pages, 2026-12-22. By these addresses `crate::catalogue` knows what else each
+/// provider has.
 pub const PLANS: &[Plan] = &[
     Plan {
         name: "go",
@@ -30,12 +31,12 @@ pub const PLANS: &[Plan] = &[
         get_key: "https://opencode.ai/console",
         toml: r#"[models.go]                    # OpenCode Go
 url = "https://opencode.ai/inference/go/openai/v1"
-model = "deepseek-v4.1-flash"
+model = "deepseek-v4.1-flash"          # what else it has, such as go/glm-5.4: harewire models
 key_env = "OPENCODE_GO_API_KEY"        # the NAME of the key, never the key itself
 session_header = "x-opencode-session"
 context = 200_000              # it takes 1M; less keeps it quick and cheap
 max_output = 32_000
-# extra = { reasoning_effort = "low" }   # thinks less: a little quicker
+# extra = { reasoning_effort = "low" }   # thinks less: a little quicker. For one time: --effort low
 # US dollars per million tokens, list price of 2026-12-22. Twice as much in the peak hours, Monday to Friday.
 price = { input = 0.15, cached = 0.003, output = 0.60, peak = { times = 2, utc_hours = [[1, 4], [6, 10]] } }
 "#,
@@ -52,7 +53,7 @@ key_env = "COMMANDCODE_API_KEY"
 session_header = "CommandCode-Session-Id"
 context = 200_000
 max_output = 32_000
-# extra = { reasoning_effort = "low" }   # thinks less: a little quicker
+# extra = { reasoning_effort = "low" }   # thinks less: a little quicker. For one time: --effort low
 price = { input = 0.16, cached = 0.016, output = 0.58, peak = { times = 2, utc_hours = [[1, 4], [6, 10]] } }
 "#,
     },
@@ -105,7 +106,7 @@ model = "{plan}"                   # one of the [models] below
 
 tools = ["file.read", "file.list", "file.search", "file.edit", "file.write", "shell"]
 
-# What runs without asking. Everything else is asked about: once, this run, this project or no.
+# What runs without asking. Everything else is asked about: once, this session, this project or no.
 # Examples: "file.*"   "shell = cargo test"   "docs/*"   "shell: cargo *"
 # The last one is wide: programs like cargo, git, npm and python can be told to run anything.
 # With the fence there is one more: "shell in the fence", any command that stays in it.
@@ -286,6 +287,9 @@ fn first_word(mut project: Project) -> Result<(Outcome, f64), String> {
 }
 
 pub fn build(project: &Project) -> Result<PluginSet, String> {
+    if let Some(why) = &project.gone {
+        return Err(why.clone());
+    }
     trust::programs_as_agreed(project)?;
     let mut config = project.config.clone();
     if config.about.is_empty() {
@@ -375,6 +379,9 @@ pub fn doctor(config: Option<&Path>, trusted: bool, screen: &mut Screen) -> Resu
             "",
         );
     }
+    if let Some(why) = &project.gone {
+        line(false, "the `model` of this config is not there any more", why);
+    }
     let mut lacks_key = false;
     for (name, m) in &project.models {
         let used = project.model.as_deref() == Some(name);
@@ -393,6 +400,10 @@ pub fn doctor(config: Option<&Path>, trusted: bool, screen: &mut Screen) -> Resu
     }
     if lacks_key {
         println!("\nThe rest can be looked at once the key is there. Then run `harewire doctor` again.");
+        return Ok(false);
+    }
+    if project.gone.is_some() {
+        println!("\nThe rest can be looked at once there is a model. Then run `harewire doctor` again.");
         return Ok(false);
     }
     let plugins = build(&project);

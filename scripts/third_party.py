@@ -41,6 +41,17 @@ def native_dependencies(packages):
     return seen
 
 
+def model_list(root):
+    """The facts about models that ship in the program. scripts/models_list.py makes the file."""
+    date = json.loads((root / "crates/harewire/src/models.json").read_text("utf-8"))["date"]
+    return (
+        "## Data (1)\n\n| Data | Version | License |\n|---|---|---|\n"
+        f"| [models.dev](https://github.com/anomalyco/models.dev) | {date} | MIT |\n\n"
+        "`crates/harewire/src/models.json` holds a part of that list. Copyright (c) 2025 models.dev. The terms are those\n"
+        "in [LICENSE](LICENSE), with that copyright line. `harewire models --refresh` fetches the list of today."
+    )
+
+
 def generate(root, registry):
     packages = tomllib.loads((root / "Cargo.lock").read_text("utf-8"))["package"]
     native = native_dependencies(packages)
@@ -88,6 +99,7 @@ def generate(root, registry):
         ])
     sections.extend([
         table("Node packages for the pi adapter", npm),
+        model_list(root),
         "## Regenerate this list",
         "Use Python 3.11 or later. From the repository root, point the script at the Cargo registry\n"
         "that holds the unpacked crates. It reads local files only. Add `--check` to compare without writing.",

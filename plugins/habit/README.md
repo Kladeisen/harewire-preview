@@ -54,11 +54,11 @@ Habit reads Harewire's log to see how a job ended. It looks in `.harewire/runs.d
 | `harewire "habit forget 1"` | Remove one habit. It can be learned again. |
 | `harewire "habit forget all"` | Clear the project's examples, habits, declines and approvals. |
 
-Use a separate run for each demonstration. Habit considers only the first single-line request of up to 300 characters in the configuration folder. It can learn list and table edits, moves, new files and commands. A broader pattern that includes other files needs another yes. In chat you can still type `habit list` or `habit yes 1` later.
+Use a separate session for each demonstration. Habit considers only the first single-line request of up to 300 characters in the configuration folder. It can learn list and table edits, moves, new files and commands. A broader pattern that includes other files needs another yes. In chat you can still type `habit list` or `habit yes 1` later.
 
 **Habit only learns from files in UTF-8.** Others stay with the model, however often you ask, and you get no offer. The usual case is a table with letters such as æ, ø and å that Excel saved as `CSV (Comma delimited)`: that one is in Windows-1252. Save it as `CSV UTF-8`, and Habit can learn from it.
 
-Harewire runs checks after the loop returns. Habit keeps an example pending until a later invocation can verify `run.finished`. A run qualifies only if it finished with `done` and passed any required checks.
+Harewire runs checks after the loop returns. Habit keeps an example pending until a later invocation can verify `run.finished`. A session qualifies only if it finished with `done` and passed any required checks.
 
 - With checks, run `habit list` after the second success to see the offer.
 - Without checks, you may see a preview immediately. A cancelled or failed attempt cannot turn that preview into an accepted habit.
@@ -141,7 +141,7 @@ config = {path=".harewire/files.db"}
 
 ### Teach, review and replay
 
-Each call starts a fresh Harewire run. The two named calls to `Set-HabitExample` give pi its examples. Calling `Set-HabitExample` without a name then removes all scripted tool calls. Only Habit can create the third page.
+Each call starts a fresh Harewire session. The two named calls to `Set-HabitExample` give pi its examples. Calling `Set-HabitExample` without a name then removes all scripted tool calls. Only Habit can create the third page.
 
 ```powershell
 Set-HabitExample willow
@@ -166,7 +166,7 @@ Expect `Done without a model`, a page headed `# maple`, then `False`. A replay c
 
 ### Interrupt and resume
 
-The next run writes `birch.md` and waits in `finish.mjs`. Press **Ctrl+C** once after the file write appears. Wait for Harewire to stop. Keep the same configuration for the resume.
+The next session writes `birch.md` and waits in `finish.mjs`. Press **Ctrl+C** once after the file write appears. Wait for Harewire to stop. Keep the same configuration for the resume.
 
 ```powershell
 New-Item -ItemType File -Path 'pause' | Out-Null
@@ -180,7 +180,7 @@ Get-Content -LiteralPath 'birch.md' -Encoding UTF8
 Test-Path -LiteralPath 'maple.md'
 ```
 
-Pi takes over the interrupted run with the recorded tool calls. Inspect the files before retrying interrupted work. The earlier undo still applies to maple. This time expect `Pi answered` and `False`.
+Pi takes over the interrupted session with the recorded tool calls. Inspect the files before retrying interrupted work. The earlier undo still applies to maple. This time expect `Pi answered` and `False`.
 
 ### Forget and remove
 
@@ -218,11 +218,11 @@ Review fixed text carefully. Two examples can repeat a room, address or other va
 
 Habit stores requests, file contents before and after changes, and tool arguments in plain text under `.harewire/habit/`. It keeps up to 60 pending examples, 60 unmatched examples and six examples per habit. Large examples can reduce these counts. It stores approval fingerprints in `%LOCALAPPDATA%\harewire\habit.json`.
 
-Older examples without run references cannot be verified. Habit keeps their original file as `habits.json.previous` and requires fresh demonstrations. Treat project history and Habit data as private.
+Older examples without session references cannot be verified. Habit keeps their original file as `habits.json.previous` and requires fresh demonstrations. Treat project history and Habit data as private.
 
 ## Verify changes
 
-From the clone root in Windows PowerShell, run the tests serially. The suite uses pi's `faux` provider, simulated loop messages and generated examples. It exercises the real executable, approval and denial, undo, interrupted runs, recovery and removal.
+From the clone root in Windows PowerShell, run the tests serially. The suite uses pi's `faux` provider, simulated loop messages and generated examples. It exercises the real executable, approval and denial, undo, interrupted sessions, recovery and removal.
 
 ```powershell
 $env:HAREWIRE_HOME = Join-Path (Get-Location) '.home'

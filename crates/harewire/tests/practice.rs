@@ -187,7 +187,7 @@ fn one_sitting() {
         // Neither the tries nor the improvers count as the person's own work.
         let runs = testbed.call(&["runs"]).out;
         assert!(
-            runs.contains("3 runs that wrote notes")
+            runs.contains("3 sessions that wrote notes")
                 && runs.contains("18 tries in comparisons")
                 && !runs.contains("An agent did"),
             "{l}: {runs}"
@@ -585,9 +585,11 @@ fn practice_on_a_job_that_sends_something_does_not_send_it() {
         let ran = testbed.call(&["practice", "1", "--usd", "2"]);
         assert!(ran.out.contains("plain          0 of 3"), "{l}: {}{}", ran.out, ran.err);
         assert_eq!(sent.load(Ordering::SeqCst), 0, "{l}: practice sent something");
-        for said in
-            ["Run 1 did `curl -s", "Not in practice: the command names the address", "send.py uses `urllib.request`"]
-        {
+        for said in [
+            "Session 1 did `curl -s",
+            "Not in practice: the command names the address",
+            "send.py uses `urllib.request`",
+        ] {
             assert!(ran.err.contains(said), "{l}: {said}: {}", ran.err);
         }
         assert!(

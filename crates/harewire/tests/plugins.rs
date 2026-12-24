@@ -60,7 +60,7 @@ fn loop_policy_and_store_swap_by_config_with_the_same_binary() {
                 if store == "store.sqlite" {
                     assert!(trace.code == 0 && trace.out.contains("run.finished"), "{combo}: {}", trace.err);
                 } else {
-                    assert!(trace.code == 2 && trace.err.contains("no run"), "{combo}: {}", trace.err);
+                    assert!(trace.code == 2 && trace.err.contains("no session"), "{combo}: {}", trace.err);
                 }
             }
         }

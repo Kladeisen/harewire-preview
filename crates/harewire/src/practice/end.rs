@@ -2,6 +2,7 @@
 
 use super::improve::{Proposed, right};
 use super::{Choice, IMPROVER, Practice, Tally, VIEWS, all, choose, enough, finished, lock_name, proposed};
+use crate::catalogue::about_thinking;
 use crate::compare::{self, How, Own};
 use crate::history::{ago, first_words, store};
 use crate::profiles::PLAIN;
@@ -124,8 +125,7 @@ impl Practice<'_> {
     /// The model that plain works with, as its provider calls it.
     fn model(&self) -> Result<String, String> {
         let own = Own { on: self.plan.profile.clone(), ..Own::default() };
-        let project =
-            compare::enter(self.plain, (PLAIN, Some(&own)), self.plan.model.as_deref(), &self.plan.allow, self.trust)?;
+        let project = compare::enter(self.plain, (PLAIN, Some(&own)), self.plan.with(), &self.plan.allow, self.trust)?;
         let name = project.model.as_ref().map(|m| project.models[m].model.clone());
         Ok(name.unwrap_or_else(|| "the model of its loop".into()))
     }
@@ -429,7 +429,7 @@ impl Practice<'_> {
             self.n,
             t.of(),
             plain.of(),
-            profile_text(self.plain, &setup.own, &setup.why, self.plan.model.as_deref())?
+            profile_text(self.plain, &setup.own, &setup.why, self.plan.with())?
         );
         let dir = self.plain.config.dir.join("profiles");
         let there = |file: &str| fs::read_to_string(dir.join(format!("{file}.toml"))).ok();
@@ -528,12 +528,17 @@ fn against(settings: &[Tally], works: Option<&Tally>, plain: &Tally, notes: &Tal
 }
 
 fn runs(all: &[String]) -> String {
-    let word = if all.len() == 1 { "run" } else { "runs" };
+    let word = if all.len() == 1 { "session" } else { "sessions" };
     format!("{word} {}", all.join(", "))
 }
 
 /// A setting as a profile file: the profile it began with, if any, and what is different.
-fn profile_text(plain: &Project, own: &Own, why: &str, model: Option<&str>) -> Result<String, String> {
+fn profile_text(
+    plain: &Project,
+    own: &Own,
+    why: &str,
+    (model, effort): (Option<&str>, Option<&str>),
+) -> Result<String, String> {
     let mut table = toml::Table::new();
     if own.on != PLAIN {
         let file = plain.config.dir.join("profiles").join(format!("{}.toml", own.on));
@@ -547,8 +552,15 @@ fn profile_text(plain: &Project, own: &Own, why: &str, model: Option<&str>) -> R
     if let Some(model) = own.model.as_deref().or(model).filter(|m| Some(*m) != usual) {
         table.insert("model".into(), toml::Value::String(model.into()));
     }
-    if !own.extra.is_empty() {
-        let extra = toml::Value::try_from(&own.extra).map_err(|e| e.to_string())?;
+    let mut extra = own.extra.clone();
+    // The same for the effort level, unless this setting, or the profile that it is on, is about that.
+    let own_way = table.get("extra").and_then(|e| serde_json::to_value(e).ok());
+    let own_way = own_way.as_ref().and_then(Value::as_object).is_some_and(about_thinking);
+    if let Some(level) = effort.filter(|_| !about_thinking(&extra) && !own_way) {
+        extra.insert("reasoning_effort".into(), level.into());
+    }
+    if !extra.is_empty() {
+        let extra = toml::Value::try_from(&extra).map_err(|e| e.to_string())?;
         let all = table.entry("extra").or_insert_with(|| toml::Value::Table(toml::Table::new()));
         if let (Some(all), Some(extra)) = (all.as_table_mut(), extra.as_table()) {
             all.extend(extra.clone());
@@ -594,7 +606,7 @@ pub fn list(project: &Project, as_json: bool, screen: &Screen) -> Result<(), Str
         return Ok(());
     }
     let Some((started, later)) = all.last() else {
-        println!("Nothing was practised here yet. After a job went wrong: harewire practice <run>");
+        println!("Nothing was practised here yet. After a job went wrong: harewire practice <session>");
         return Ok(());
     };
     for (i, (started, later)) in all.iter().enumerate() {

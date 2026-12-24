@@ -3,11 +3,14 @@
 use harewire_core::proc::{Cancel, POLL, cancel_on_ctrl_c};
 use std::{
     io::{IsTerminal, Write, stderr, stdin, stdout},
-    sync::atomic::{AtomicU64, Ordering},
+    sync::{
+        OnceLock,
+        atomic::{AtomicU64, Ordering},
+    },
     time::Duration,
 };
 use windows_sys::Win32::{
-    Foundation::{HANDLE, WAIT_OBJECT_0},
+    Foundation::{HANDLE, HANDLE_FLAG_INHERIT, SetHandleInformation, WAIT_OBJECT_0},
     System::{
         Console::{
             CTRL_BREAK_EVENT, CTRL_C_EVENT, ENABLE_ECHO_INPUT, ENABLE_VIRTUAL_TERMINAL_PROCESSING,
@@ -20,9 +23,25 @@ use windows_sys::Win32::{
     },
 };
 
-/// A person is at the keyboard and can see what we write.
+/// A person is at the keyboard and can see what we write. Found out once, and it does not change: while one thread waits for input
+/// from a pipe, Windows lets every other question about that pipe wait, too.
 pub fn someone_is_here() -> bool {
-    stdin().is_terminal() && stderr().is_terminal()
+    static HERE: OnceLock<bool> = OnceLock::new();
+    *HERE.get_or_init(|| stdin().is_terminal() && stderr().is_terminal())
+}
+
+/// Input comes from a real console. The terminal of Git Bash can be a pipe that only looks like one.
+pub fn has_console() -> bool {
+    let mut mode = 0;
+    unsafe { GetConsoleMode(input(), &mut mode) != 0 }
+}
+
+/// Programs that we start get the input and output that is meant for them, and not ours besides.
+pub fn keep_to_ourselves() {
+    for which in [STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE] {
+        // There may be none, and then there is nothing to keep.
+        unsafe { SetHandleInformation(GetStdHandle(which), HANDLE_FLAG_INHERIT, 0) };
+    }
 }
 
 /// Turn colours on where they will be seen. `NO_COLOR` turns them off.

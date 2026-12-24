@@ -323,7 +323,7 @@ pub fn working(run: &str) -> bool {
 
 impl RunLock {
     pub fn take(run: &str) -> Result<RunLock, String> {
-        Self::try_take(run)?.ok_or_else(|| format!("run {run} is still active in another process"))
+        Self::try_take(run)?.ok_or_else(|| format!("session {run} is still active in another process"))
     }
 
     /// The same name for every run that can write in this folder, even with a different store.
@@ -335,7 +335,7 @@ impl RunLock {
     /// Restoring files is a separate command. Refuse a collision so the person can retry.
     pub fn workspace(workspace: &std::path::Path) -> Result<RunLock, String> {
         Self::try_take(&Self::workspace_key(workspace)?)?
-            .ok_or_else(|| "another run is changing files here. Try again when it finishes".into())
+            .ok_or_else(|| "another session is changing files here. Try again when it finishes".into())
     }
 
     pub(crate) fn try_take(run: &str) -> Result<Option<RunLock>, String> {
@@ -343,13 +343,13 @@ impl RunLock {
         unsafe {
             let mutex = CreateMutexW(null(), 0, name.as_ptr());
             if mutex.is_null() {
-                return Err(format!("cannot lock run {run}: {}", io::Error::last_os_error()));
+                return Err(format!("cannot lock session {run}: {}", io::Error::last_os_error()));
             }
             let mutex = Handle(mutex);
             match WaitForSingleObject(mutex.0, 0) {
                 WAIT_OBJECT_0 | WAIT_ABANDONED => Ok(Some(RunLock(mutex))),
                 WAIT_TIMEOUT => Ok(None),
-                _ => Err(format!("cannot lock run {run}: {}", io::Error::last_os_error())),
+                _ => Err(format!("cannot lock session {run}: {}", io::Error::last_os_error())),
             }
         }
     }

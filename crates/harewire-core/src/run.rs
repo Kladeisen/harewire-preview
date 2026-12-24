@@ -136,7 +136,7 @@ fn past_of(plugins: &mut PluginSet, run: &str) -> Result<Past, String> {
 fn valid_id(run: &str) -> Result<(), String> {
     match !run.is_empty() && run.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
         true => Ok(()),
-        false => Err(format!("`{run}` is not a run id")),
+        false => Err(format!("`{run}` is not a session id")),
     }
 }
 
@@ -242,8 +242,8 @@ pub fn resume_with(
     let _lock = RunLock::take(run)?;
     let past = past_of(plugins, run)?;
     match past.finished {
-        Some(Status::Done) => return Err(format!("run {run} is already done")),
-        Some(Status::Budget) => return Err(format!("run {run} used up its budget; start a new one")),
+        Some(Status::Done) => return Err(format!("session {run} is already done")),
+        Some(Status::Budget) => return Err(format!("session {run} used up its budget; start a new one")),
         Some(Status::Failed | Status::Cancelled) | None => {}
     }
     fits(plugins, &past.task)?;
@@ -518,14 +518,14 @@ fn attempt(
             end["all"] = totals(&events);
             log(plugins, frontend, run, "run.finished", end)
         })
-        .map_err(|e| format!("run {run}: {text}; and the end was not stored: {e}"))?;
+        .map_err(|e| format!("session {run}: {text}; and the end was not stored: {e}"))?;
     Ok(Outcome { run: run.into(), status, text, checked, steps, seconds, spent })
 }
 
 /// Read a run back.
 pub fn trace(store: &mut dyn StorePlugin, run: &str) -> Result<Vec<Event>, String> {
     let events = store.events(run)?;
-    if events.is_empty() { Err(format!("no run `{run}` in this store")) } else { Ok(events) }
+    if events.is_empty() { Err(format!("no session `{run}` in this store")) } else { Ok(events) }
 }
 
 /// Take back the file changes of the latest request in `run` that still has any. All of them or none.
@@ -537,6 +537,17 @@ pub fn undo(
     run: &str,
     unsure: bool,
 ) -> Result<Touched, String> {
+    undo_request(store, snapshot, run, None, unsure)
+}
+
+/// Like `undo`, but a confirmation can name the request it was for.
+pub fn undo_request(
+    store: &mut dyn StorePlugin,
+    snapshot: &mut dyn SnapshotPlugin,
+    run: &str,
+    request: Option<u64>,
+    unsure: bool,
+) -> Result<Touched, String> {
     valid_id(run)?;
     let _lock = RunLock::take(run)?;
     let mut events = trace(store, run)?;
@@ -546,7 +557,15 @@ pub fn undo(
         let seq = store.append(run, ts, kind, &data)?;
         events.push(Event { seq, ts, kind: kind.into(), data });
     }
-    let mut what = undoable(&events).ok_or("there are no file changes to take back in this run")?;
+    // Recovery itself may have found changes from a newer request.
+    let latest = undoable(&events);
+    if request.is_some() && request != latest.as_ref().map(|t| t.request) {
+        return Err(
+            "Nothing was taken back. There is newer work or that request was already undone. Check the changes again."
+                .into(),
+        );
+    }
+    let mut what = latest.ok_or("there are no file changes to take back in this session")?;
     if unsure {
         let more = std::mem::take(&mut what.unsure);
         what.changes.extend(more);

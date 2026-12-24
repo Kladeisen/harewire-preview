@@ -22,14 +22,40 @@ To build it, and for a first exercise without a model, follow [Try Harewire](../
 | Key | Means |
 |---|---|
 | `y` | this one call |
-| `r` | calls like it until this run ends; the question says which |
+| `s` | calls like it until this session ends; the question says which |
 | `p` | calls like it in this project, from now on |
 | `f` | any command, as long as it stays in the fence, from now on in this project |
 | `o` | open the fence for this one command. The question says what that opens |
 | `n` | no, and you can say what to do instead |
 
+Even if the preview is cut short or you say yes for longer, this call writes only if the file is still as it was at preview time (a new file must still be absent).
+
 The model reads files here without asking, and what it reads costs tokens. When nobody is at the keyboard (a script, a pipe) the answer is no. Allow things beforehand with
 `--allow "file.*"` or in `harewire.toml`. `harewire allowed` lists what you said yes to and can forget it.
+
+## In a window
+
+```powershell
+harewire app
+```
+
+This opens a window for the folder you are in, with its sessions on the left and the talk in the middle. It is the same
+program with the same sessions: what you begin in the window can be continued in the terminal, and the other way round.
+
+- **Under the message box** you choose the model, how hard it thinks, and whether the checks of the project have to pass.
+- **Questions** come as a card with the whole command or the whole change. Click an answer, or press Alt with its letter. For
+  a moment after a card has appeared no answer counts, so you cannot agree to something you have not seen.
+- **Changed files** shows what each request changed, and takes the last one back.
+- Several sessions can work at once. They take turns when they change files in the same folder.
+
+Closing the window stops nothing. Ctrl+C in the terminal ends the app: work that is going on is stopped and written down.
+Enter in the terminal opens another window. The page in it only talks to this program on this PC, and other web pages cannot
+get in. A program that runs as you and outside the fence can: it can read what the browser keeps on disk. And the browser is
+still Edge, which contacts Microsoft for its own updates and looks for Cast devices in your network. Keys are never typed
+into the window, use `harewire key NAME` for that.
+
+`--no-window` only prints the address, which works once, and `--port N` picks the port. Trying things in copies, comparing and
+practice are only in the terminal for now.
 
 ## The fence
 
@@ -68,22 +94,49 @@ closed = [".env", "private"]    # what commands and file tools may not even read
 - A command can see your saved environment variables (`setx`) and that some files exist. Keep keys in `harewire key` instead. `doctor` says if it finds one.
 - A command can delete everything in here. `harewire undo` brings back what it covers, see below.
 
+## Models, and how hard they think
+
+`harewire.toml` names a model for each provider that you use, such as `[models.go]`. Every other model of that provider can be picked by name, with the same key:
+
+```powershell
+harewire models                                         # what there is: effort levels, room and price
+harewire models --refresh                               # get today's list first
+harewire --model go/glm-5.4 "fix the failing test"      # another model of the provider in [models.go], for this session
+harewire --effort low "rename this file"                # think less, for this session
+harewire chat 3 --model go/kimi-k3.1-pro --effort high  # go on with another one
+```
+
+- **In a chat:** `/model go/glm-5.4 high`, and `/effort` to see or change the level. `default` means what the config says.
+- **Levels** are `none`, `minimal`, `low`, `medium`, `high`, `xhigh` and `max`, and each model has only some of them. If it does not have yours, it gets the next
+  weaker one, and Harewire says so. If you set none, none is sent, and the provider decides.
+- **A session keeps its model and level** when you go on with it, resume it or fork it, until you name another one.
+- **The list** is from [models.dev](https://models.dev), which many people keep. It comes with the program and only changes when you say `--refresh`, and then at most
+  once a day. That request says nothing about you or your project. `HAREWIRE_OFFLINE=1` forbids it.
+- **The list gives names, levels, room and prices, and nothing else.** Address, key and headers are always those in your `harewire.toml`. What you wrote there
+  about a model goes first, such as its price. `context` and `max_output` of the section hold for its other models, too: they keep it quick and cheap.
+- **Prices in the list can be old, and it knows no peak hours.** DeepSeek's models cost twice as much then. If a model gets dearer in a long session, Harewire
+  counts the dearer price from the start, so that your budget holds. For the exact price give the model a section of its own.
+- For a model on this PC, or at a provider that is not in the list, `--effort` sends the word that you type. If you know its levels, write them down:
+  `levels = ["low", "high"]` in its section.
+- If a provider takes a model away, going on with an old session says so, and `--model` picks another one. You can still look at the session and undo it.
+
 ## Everyday
 
 ```powershell
 harewire "fix the failing test" --allow "file.*" --allow "shell = cargo test" --check "cargo test"
 harewire diff                 # what it changed
 harewire undo                 # take that back, byte for byte
-harewire show 3               # every step of run 3, and why something was refused
-harewire runs                 # earlier work and what it cost
-harewire chat 3               # go on with run 3, by its number in that list
+harewire show 3               # every step of session 3, and why something was refused
+harewire sessions             # earlier work and what it cost
+harewire chat 3               # go on with session 3, by its number in that list
 harewire chat 3 "and now …"   # one more message in it, and stop: for scripts and apps. The answer is all that goes to stdout
 harewire doctor               # what is wrong, and how to fix it
 ```
 
-- **Runs** are numbered in the order they were made, per project, and keep their number. `last`, or naming none, means the run that you used or undid
-  most recently. In a copy of the project folder you can look at old runs. To undo them or go on with them, go to the original.
-- **In a chat,** `/help` lists what you can type: `/model`, `/check`, `/diff`, `/undo`, `/cost`, `/runs`, `/resume`, `/new` and `/exit`.
+- **A session** is one conversation with its log: a single request, or a whole chat. Sessions are numbered in the order they were made, per project, and
+  keep their number. `last`, or naming none, means the session that you used or undid most recently. In a copy of the project folder you can look at old
+  sessions. To undo them or go on with them, go to the original. `harewire runs`, the old name of `harewire sessions`, still works.
+- **In a chat,** `/help` lists what you can type: `/model`, `/effort`, `/check`, `/diff`, `/undo`, `/cost`, `/sessions`, `/resume`, `/new` and `/exit`.
 - **Checks.** With `--check`, work is only done when the command succeeds. If it fails, the model gets the output and up to two more tries.
   Checks that are always wanted go in `checks` in `harewire.toml`. In a chat they run only when you type `/check`. What a check itself changes in the
   folder is shown by `diff` and taken back by `undo`, too. An answer that the provider ended early, for example with a filter, has failed and is not
@@ -94,11 +147,11 @@ harewire doctor               # what is wrong, and how to fix it
   the newer version stays. After a crash it leaves files alone that somebody else may have changed, and names them: `harewire undo 3 --unsure` undoes
   those too. It does not cover `.git`, `node_modules`, `target`, `.venv`, `venv` and `__pycache__`, files over 8 MB, or anything outside the folder. In a
   folder with more than 20,000 files it does not bring back what a command changed, and copies cannot be made.
-- **Two at once.** Runs in the same folder take turns with commands and file changes, so that each can undo its own work. While one runs a long command, the
+- **Two at once.** Sessions in the same folder take turns with commands and file changes, so that each can undo its own work. While one runs a long command, the
   other waits and says so. To work side by side, start one of them with `--copy`.
 - **Numbers are counted, not guessed.** Every read ends with the lines and words of the file, every search with all matches, lines and files, also those that are not shown.
   The screen says which lines were read: `54 lines` is the whole file, `lines 11 to 14 of 54` is a part of it.
-- **Nothing is written over blind.** `file.write` replaces a file only if this run has read all of it as it is now, or wrote it itself. What cannot be read in full (a photo, a
+- **Nothing is written over blind.** `file.write` replaces a file only if this session has read all of it as it is now, or wrote it itself. What cannot be read in full (a photo, a
   line of more than 48 KB, a line with your key in it, more than 4 MB) it does not replace. So a config with `file.write` needs `file.read` too. A command can still write over anything, and `undo` is there for that.
 - **Files from old programs** are read as they are, in Windows-1252 or UTF-16, and stay so when they are changed. A character that the old encoding does not have is
   refused by name. New files are UTF-8. Files of DOS programs (code page 850) cannot be told from Windows-1252 and are read with wrong letters.
@@ -106,7 +159,7 @@ harewire doctor               # what is wrong, and how to fix it
   An old file without any special letter looks like UTF-8 and is treated as that, unless Harewire itself removed the last one and nobody changed the file since.
 - **Ctrl+C** stops the work. The chat stays. A command stopped partway may already have changed things. You and the model
   see “outcome unknown” and any output so far. Check what happened before trying again. `resume` does not repeat the call.
-- **If a plugin or an MCP server falls over,** the screen shows the last lines that it wrote, and `harewire show <run>` more of them.
+- **If a plugin or an MCP server falls over,** the screen shows the last lines that it wrote, and `harewire show <session>` more of them.
 - **Money.** The setup that `init` makes stops a request at $0.50, 3 million tokens, 60 steps or 20 minutes. A call to the model that is under way can go over it.
   Change `[budget]` in `harewire.toml`.
 
@@ -122,7 +175,7 @@ drop = ["shell"]
 ```
 
 ```powershell
-harewire fork 3 "keep the old function, add a new one"   # run 3 again from before its request, with other words
+harewire fork 3 "keep the old function, add a new one"   # session 3 again from before its request, with other words
 harewire fork 3 --at 5 --profile careful                 # from just before its 5th model call, with another profile
 harewire --copy "tidy up this folder"                    # work in a copy from the start
 harewire diff                                            # what happened in the copy
@@ -137,12 +190,12 @@ harewire compare "fix the failing test" --profiles careful --tries 5 --usd 1 --c
   `diff` previews what `apply` would bring in from the whole copy across all messages, including any exclusions or conflicts.
 - **A fork** knows everything that was said and done before that step, and does none of it again. Commands that ran before it may have changed
   things outside the folder. Those are listed, because no copy can take them back.
-- **Who is asked.** `chat`, `resume` and `fork` go on with the model and the profile that the run had, and say so if it is not the project's usual
-  model. `--model` picks another one. `--profile` brings the model of that profile, or the usual one if it names none.
+- **Who is asked.** `chat`, `resume` and `fork` go on with the model, the effort level and the profile that the session had, and say so if it is not the project's usual
+  model. `--model` and `--effort` pick others. `--profile` brings the model of that profile, or the usual one if it names none.
   On `resume`, Harewire sends and records the current profile's instructions with the saved task.
 - **`apply`** refuses if you changed the same files in the project meanwhile. It never brings `harewire.toml` or `profiles/`: they decide what
   Harewire may do, so change them yourself.
-  If `apply` failed or was cut off, `runs` says so and `diff` shows the plan for that attempt.
+  If `apply` failed or was cut off, `sessions` says so and `diff` shows the plan for that attempt.
   If the project changed since copying, the copy changed since checking, or the last request has no confirmed pass, `apply` says why
   the result is unchecked. It prints the check commands you can run in the project and never runs them for you. If none is known,
   use `--check "<command>"` when making the next copy.
@@ -165,7 +218,7 @@ harewire compare "fix the failing test" --profiles careful --tries 5 --usd 1 --c
   `harewire compare 1 --json` lists them in `review.files`.
 - **Protect a check's inputs.** Put `keep = ["expected.txt", "fixtures"]` above the first table in `harewire.toml`. Use file or folder
   names relative to the project. Commands in a comparison or in practice can read them, and a try that changes them fails even if the checks pass.
-  `runs --all` shows the comparison's verdict, and `apply` refuses a rejected pass or any plan that would change a kept file.
+  `sessions --all` shows the comparison's verdict, and `apply` refuses a rejected pass or any plan that would change a kept file.
 
 ## When it keeps getting a job wrong: practice
 
@@ -193,7 +246,7 @@ for itself. Nobody uses a draft until you switch it on.
 - **It needs a check,** a command that succeeds only if the result is right. Without one nobody can say what helped. `harewire practice` offers to write one with you.
 - **Notes, or programs too.** When it asks, `y` allows notes only and `a` also Python scripts, which run in the copies (`--scripts` on the command line). In our
   tests with the best results the notes had brought a script.
-- **Practise on two or three runs** if you have them: `harewire practice 3 5 8`. Notes from a single job can fit only that job.
+- **Practise on two or three sessions** if you have them: `harewire practice 3 5 8`. Notes from a single job can fit only that job.
 - **It learns from the files it sees.** Notes that were right 16 times out of 16 were right once in 14 when the same rules were worded differently. So go on using your
   check when the notes are on, and practise again when the form of the job changes. If letting the model think is enough, that is the safer choice.
 - **"Helped here, not proven"** means what it says. With three tries each, luck can look like help. `--tries 6` tells more, for more money.
@@ -226,7 +279,7 @@ skills/claims/days.py         a script it can run, if there is one
 - `harewire skills` lists them, `on` shows one in full and asks, `off` and `remove` undo that. Skills made for other agents mostly work as they are.
 - The model sees only the `description` line until it needs the rest, so an unused skill costs one line per request. One that is off costs nothing.
 - **Switch on only what the project is for.** Models also read notes that are for another kind of job, and then the work takes longer.
-- **Your yes is for exactly these bytes.** Change one, and the skill is not used until you have said yes again. A run works with the bytes it began with.
+- **Your yes is for exactly these bytes.** Change one, and the skill is not used until you have said yes again. Work that is under way keeps the bytes it began with.
 - **A script is a program.** You see it in full before you say yes, and your yes covers this script and no other. With the fence it can do what a command can.
   Without it, it can do anything on this PC.
 - What a skill says is information. It cannot allow anything, raise a budget or change a check.

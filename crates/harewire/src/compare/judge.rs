@@ -230,7 +230,7 @@ fn among(rows: &[Row], checks: bool) -> Verdict {
     if let Some(r) = level.iter().find(|r| !r.touched.is_empty()) {
         return nobody(format!(
             "{} is ahead with {}, but it changed {}, which a check names, so it may have changed what passing means. Look with \
-             harewire diff <run>. A check that lies outside the project cannot be changed like that",
+             harewire diff <session>. A check that lies outside the project cannot be changed like that",
             r.profile,
             of(r),
             one_line(&r.touched.join(", "))

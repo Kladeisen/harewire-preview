@@ -52,7 +52,7 @@ pub fn line(e: &Event, start: u64) -> Option<String> {
             );
             let mut more = |line: String| text += &format!("\n{:24}{line}", "");
             if let Some((run, step)) = crate::fork::comes_from(d) {
-                more(format!("goes on from run {}, before its step {step}", flat(&run, 100)));
+                more(format!("goes on from session {}, before its step {step}", flat(&run, 100)));
             }
             if d["copy"].is_object() {
                 more(format!("works in a copy of {}", flat(s2(&d["copy"], "of"), 300)));
@@ -66,11 +66,11 @@ pub fn line(e: &Event, start: u64) -> Option<String> {
                 ));
             }
             if d["applied"].is_object() {
-                more(format!("the files come from run {}", flat(s2(&d["applied"], "run"), 100)));
+                more(format!("the files come from session {}", flat(s2(&d["applied"], "run"), 100)));
             }
             text
         }
-        "history" => format!("{} events of the run it goes on from", d["events"].as_array().map_or(0, Vec::len)),
+        "history" => format!("{} events of the session it goes on from", d["events"].as_array().map_or(0, Vec::len)),
         "run.started" => {
             let profile = if d["profile"].is_string() {
                 format!("profile {} ({})  ", flat(s("profile"), 100), flat(s("digest"), 20))
@@ -117,7 +117,7 @@ pub fn line(e: &Event, start: u64) -> Option<String> {
             format!(
                 "{} -> {}{covers}{instead}",
                 flat(&format!("{} {}", flat(s("tool"), 200), d["args"]), 300),
-                s("answer")
+                if s("answer") == "run" { "session" } else { s("answer") }
             )
         }
         "files.changed" => {

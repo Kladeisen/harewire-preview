@@ -14,10 +14,12 @@ use serde_json::{Value, json};
 use std::{
     fs::{File, OpenOptions},
     io::{Read as _, Seek as _, SeekFrom, Write as _},
-    os::windows::{ffi::OsStringExt, io::AsRawHandle},
+    os::windows::{ffi::OsStringExt, fs::OpenOptionsExt, io::AsRawHandle},
     path::{Path, PathBuf},
 };
-use windows_sys::Win32::Storage::FileSystem::GetFinalPathNameByHandleW;
+use windows_sys::Win32::Storage::FileSystem::{
+    BY_HANDLE_FILE_INFORMATION, FILE_SHARE_READ, GetFileInformationByHandle, GetFinalPathNameByHandleW,
+};
 
 /// Largest file these tools take, and the most text one answer holds.
 pub const MAX: u64 = 4 * 1024 * 1024;
@@ -58,7 +60,8 @@ impl Closed {
     /// What `file.list` and `file.search` pass over: the usual, and closed folders.
     fn skip(&self, root: &Path) -> Vec<String> {
         let closed = self.names(root).into_iter().map(|name| name + "/");
-        skip(root).into_iter().map(str::to_string).chain(closed).collect()
+        let home = home_in(root).map(|home| relative(root, &home).to_lowercase() + "/");
+        skip(root).into_iter().map(str::to_string).chain(closed).chain(home).collect()
     }
 }
 
@@ -74,6 +77,13 @@ fn skip(root: &Path) -> Vec<&'static str> {
 const OWN: &str = ".harewire";
 const NOT_YOURS: &str =
     "refused: that folder is harewire's own bookkeeping and no part of this job. Nothing in there belongs to a job";
+
+/// The folder where harewire keeps what must not be in a project, if it lies in this one, as it does when the project is the
+/// person's own folder. In there are the notes about trust and the browser of the window, with the key to the app that runs.
+fn home_in(root: &Path) -> Option<PathBuf> {
+    let home = crate::trust::home().ok()?.canonicalize().ok()?;
+    (home != root && home.starts_with(root)).then_some(home)
+}
 
 /// Is this name, in small letters, harewire's own folder or something in it?
 fn is_own(name: &str) -> bool {
@@ -91,7 +101,7 @@ fn unsaid(skipped: &str) -> bool {
 fn not_for_models(root: &Path, path: &Path) -> Result<(), String> {
     let real = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
     let name = relative(root, &real).to_lowercase();
-    if is_own(&name) {
+    if is_own(&name) || home_in(root).is_some_and(|home| real.starts_with(home)) {
         return Err(NOT_YOURS.into());
     }
     match (name == "skills" || name.starts_with("skills/")) && crate::skills::is_home(root) {
@@ -173,16 +183,34 @@ pub fn relative(root: &Path, path: &Path) -> String {
     path.strip_prefix(root).unwrap_or(path).to_string_lossy().replace('\\', "/")
 }
 
+const CHANGED: &str = "The file changed after the person saw the preview. Nothing was written. Read it again.";
+
+/// The same bytes under the same name can still belong to a different file.
+fn identity(file: &File) -> Result<[u32; 3], String> {
+    let mut info = BY_HANDLE_FILE_INFORMATION::default();
+    if unsafe { GetFileInformationByHandle(file.as_raw_handle(), &mut info) } == 0 {
+        return Err(format!("cannot identify the file: {}", std::io::Error::last_os_error()));
+    }
+    Ok([info.dwVolumeSerialNumber, info.nFileIndexHigh, info.nFileIndexLow])
+}
+
+enum Expected {
+    NoQuestion,
+    Absent,
+    Present([u32; 3], Vec<u8>),
+    Unavailable,
+}
+
 /// Writes that would change what harewire may do, or run code later, are not file edits.
-#[derive(Clone)]
 struct Guard {
     config: Option<PathBuf>,
     closed: Closed,
+    expected: Expected,
 }
 
 impl Guard {
     fn new(given: &Given, closed: Closed) -> Guard {
-        Guard { config: given.file.and_then(|f| f.canonicalize().ok()), closed }
+        Guard { config: given.file.and_then(|f| f.canonicalize().ok()), closed, expected: Expected::NoQuestion }
     }
     fn check(&self, root: &Path, path: &Path) -> Result<(), String> {
         let names = relative(root, path).to_lowercase();
@@ -194,7 +222,7 @@ impl Guard {
         if crate::fence::is_closed(&self.closed.closed, root, path) {
             return self.closed.check(root, path);
         }
-        if is_own(&names) {
+        if is_own(&names) || home_in(root).is_some_and(|home| path.starts_with(home)) {
             return Err(NOT_YOURS.into());
         }
         match names.split('/').find(|n| *n == ".git") {
@@ -202,11 +230,57 @@ impl Guard {
             None => Ok(()),
         }
     }
+    /// The preview and the condition for writing come from this one read, including the part that does not fit.
+    fn preview(&mut self, workspace: &Path, raw: &str, saw: &[Saw]) -> Result<Option<String>, String> {
+        self.expected = Expected::Unavailable;
+        let root = root(workspace)?;
+        let path = resolve(&root, raw)?;
+        self.check(&root, &path)?;
+        let mut file = match File::open(path) {
+            Ok(file) => file,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                self.expected = Expected::Absent;
+                return Ok(None);
+            }
+            Err(e) => return Err(format!("the file there now cannot be read: {e}")),
+        };
+        let real = check_inside(&file, &root)?;
+        self.check(&root, &real)?;
+        let bytes = read_bytes(&mut file, raw)?;
+        let text = as_text(&bytes, raw, &name_of(&root, &real), saw)
+            .map_err(|_| format!("the file there now is not text ({} bytes). All of it is replaced", bytes.len()));
+        self.expected = Expected::Present(identity(&file)?, bytes);
+        text.map(|(text, _)| Some(text))
+    }
+
+    /// Check on the very handle that will be written, while holding the workspace lock.
+    fn verify(&self, file: &File, bytes: &Result<Vec<u8>, String>) -> Result<(), String> {
+        if let Expected::Present(id, before) = &self.expected
+            && (identity(file).as_ref() != Ok(id) || bytes.as_ref() != Ok(before))
+        {
+            return Err(CHANGED.into());
+        }
+        Ok(())
+    }
+
     /// Open for writing, without cutting anything off yet.
     fn open(&self, root: &Path, raw: &str, create: bool) -> Result<File, String> {
         let fail = |e: std::io::Error| format!("cannot write {raw}: {e}");
         let path = resolve(root, raw)?;
         self.check(root, &path)?;
+        let mut options = OpenOptions::new();
+        options.read(true).write(true).truncate(false);
+        let create = create && !matches!(self.expected, Expected::Present(..));
+        match self.expected {
+            Expected::NoQuestion => options.create(create),
+            Expected::Absent if create => options.create_new(true).share_mode(FILE_SHARE_READ),
+            Expected::Absent if path.exists() => return Err(CHANGED.into()),
+            Expected::Absent => return Err(format!("cannot edit {raw}: there is no such file")),
+            Expected::Present(..) => options.share_mode(FILE_SHARE_READ),
+            Expected::Unavailable => {
+                return Err("Could not check the preview. Nothing was written. Read it again.".into());
+            }
+        };
         if create {
             let folder = path.parent().expect("inside root");
             // The part that is there already, by its real name, before anything is made in it.
@@ -216,8 +290,11 @@ impl Guard {
         }
         let made = create && !path.exists();
         // Not truncated on open: nothing is lost if the check below says this is the wrong file.
-        let file =
-            OpenOptions::new().read(true).write(true).create(create).truncate(false).open(&path).map_err(fail)?;
+        let file = options.open(&path).map_err(|e| match (&self.expected, e.kind()) {
+            (Expected::Present(..), std::io::ErrorKind::NotFound)
+            | (Expected::Absent, std::io::ErrorKind::AlreadyExists) => CHANGED.into(),
+            _ => fail(e),
+        })?;
         // By its real name now: a short name like HAREWI~1.TOM is seen through here.
         let checked = check_inside(&file, root).and_then(|real| self.check(root, &real));
         if let Err(why) = checked {
@@ -783,7 +860,9 @@ impl Edit {
         let real = real_path(&file)?;
         not_for_models(&root, &real)?;
         let name = name_of(&root, &real);
-        let before = read_bytes(&mut file, &args.path)?;
+        let before = read_bytes(&mut file, &args.path);
+        self.guard.verify(&file, &before)?;
+        let before = before?;
         let (text, how) = as_text(&before, &args.path, &name, &self.saw)?;
         if text.contains('\0') {
             return Err(format!(
@@ -826,8 +905,17 @@ impl ToolPlugin for Edit {
         }
     }
     fn before(&mut self, _: &Value, _: &Path, saw: &[Saw]) -> Result<(), String> {
+        self.guard.expected = Expected::NoQuestion;
         self.saw = saw.to_vec();
         Ok(())
+    }
+    fn preview(&mut self, args: &Value, workspace: &Path) -> Option<Result<Preview, String>> {
+        let args = super::parse::<EditArgs>(args).ok()?;
+        Some(self.guard.preview(workspace, &args.path, &self.saw).and_then(|before| {
+            let text = before.as_deref().ok_or("there is no file to edit")?;
+            let (after, _) = edited(text, &args.old, &args.new, args.all)?;
+            Ok(Preview { before, after })
+        }))
     }
     fn call(&mut self, args: &Value, workspace: &Path, _: &Stop) -> Result<ToolReply, String> {
         shown(self.edit(args, workspace))
@@ -862,7 +950,9 @@ impl Write {
             not_for_models(root, &real)?; // it could not read it first
         }
         let name = name_of(root, &real);
-        let there = read_bytes(file, raw).and_then(|bytes| match as_text(&bytes, raw, &name, &self.saw)? {
+        let bytes = read_bytes(file, raw);
+        self.guard.verify(file, &bytes)?;
+        let there = bytes.and_then(|bytes| match as_text(&bytes, raw, &name, &self.saw)? {
             (text, _) if text.contains('\0') => Err(format!("{raw} {ZEROS}")),
             (_, how) => Ok((how, bytes)),
         });
@@ -926,12 +1016,24 @@ impl ToolPlugin for Write {
         }
     }
     fn before(&mut self, args: &Value, workspace: &Path, saw: &[Saw]) -> Result<(), String> {
+        self.guard.expected = Expected::NoQuestion;
         self.saw = saw.to_vec();
         self.blind(args, workspace)
+    }
+    fn preview(&mut self, args: &Value, workspace: &Path) -> Option<Result<Preview, String>> {
+        let args = super::parse::<WriteArgs>(args).ok()?;
+        let before = self.guard.preview(workspace, &args.path, &self.saw);
+        Some(before.map(|before| Preview { before, after: args.content }))
     }
     fn call(&mut self, args: &Value, workspace: &Path, _: &Stop) -> Result<ToolReply, String> {
         shown(self.write(args, workspace))
     }
+}
+
+#[cfg(test)]
+pub(crate) fn write_preview(args: &Value, workspace: &Path) -> Option<Result<Preview, String>> {
+    let given = Given { dir: workspace, file: None, name: "file.write", env: vec![] };
+    Write::new(&given, Closed::default()).preview(args, workspace)
 }
 
 #[cfg(test)]

@@ -284,7 +284,7 @@ fn a_fork_goes_on_from_a_step_and_repeats_nothing() {
         let used = |all: &Value| (all["tokens"].as_u64().unwrap(), all["usd"].as_f64().unwrap());
         assert_eq!(used(&end.data), used(&end.data["all"]), "{l}: it pays for its parent");
         assert!(events.iter().all(|e| e.kind != "tool.repeat"), "{l}: a call id of the parent was used again");
-        assert!(testbed.call(&["runs"]).out.contains("from run 1, step 3"), "{l}");
+        assert!(testbed.call(&["runs"]).out.contains("from session 1, step 3"), "{l}");
 
         // Without a step and without words: the same request again, from before it.
         let ran = testbed.call(&["fork", "1"]);

@@ -192,6 +192,12 @@ impl Saw {
     }
 }
 
+/// A proposed change to show the person. Kept out of the log and the model's arguments.
+pub struct Preview {
+    pub before: Option<String>,
+    pub after: String,
+}
+
 /// A plugin that is one tool. The tool goes by the plugin's name.
 pub trait ToolPlugin: Send {
     fn spec(&self) -> ToolSpec;
@@ -200,6 +206,11 @@ pub trait ToolPlugin: Send {
     /// there is only what has an `own`, and that shows no line.
     fn before(&mut self, _args: &Value, _workspace: &Path, _saw: &[Saw]) -> Result<(), String> {
         Ok(())
+    }
+    /// Only when asking the person, after `before`. The tool can keep what it saw to check in `call`.
+    /// Clear it on the next `before`, even if this call never ran. An error explains why there is no preview.
+    fn preview(&mut self, _args: &Value, _workspace: &Path) -> Option<Result<Preview, String>> {
+        None
     }
     /// `Err` means the plugin itself broke mid-call: the core records the outcome as unknown.
     /// A tool that merely failed returns `Ok(ToolReply::error(..))`.
@@ -215,6 +226,10 @@ pub trait ToolSet: Send {
     /// As `ToolPlugin::before`, for the tool with that name in the list.
     fn before(&mut self, _tool: &str, _args: &Value, _workspace: &Path, _saw: &[Saw]) -> Result<(), String> {
         Ok(())
+    }
+    /// As `ToolPlugin::preview`, for the tool with that name in the list.
+    fn preview(&mut self, _tool: &str, _args: &Value, _workspace: &Path) -> Option<Result<Preview, String>> {
+        None
     }
     /// As `ToolPlugin::call`, for the tool with that name in the list.
     fn call(&mut self, tool: &str, args: &Value, workspace: &Path, stop: &Stop) -> Result<ToolReply, String>;
@@ -234,6 +249,9 @@ impl ToolSet for Single {
     }
     fn before(&mut self, _: &str, args: &Value, workspace: &Path, saw: &[Saw]) -> Result<(), String> {
         self.0.before(args, workspace, saw)
+    }
+    fn preview(&mut self, _: &str, args: &Value, workspace: &Path) -> Option<Result<Preview, String>> {
+        self.0.preview(args, workspace)
     }
     fn call(&mut self, _: &str, args: &Value, workspace: &Path, stop: &Stop) -> Result<ToolReply, String> {
         self.0.call(args, workspace, stop)
@@ -269,7 +287,7 @@ pub struct Decision {
     pub ask: Option<Offer>,
 }
 
-/// What a person's "this run" or "this project" would cover.
+/// What a person's "this session" or "this project" would cover.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Offer {
     /// Added to the grants from then on. Empty: this can only be answered for the one call.
@@ -306,7 +324,7 @@ pub trait StorePlugin: Send {
     fn events(&mut self, run: &str) -> Result<Vec<Event>, String>;
     /// 1.1: every run, the one written to last first.
     fn runs(&mut self) -> Result<Vec<String>, String> {
-        Err("this store cannot list runs (it speaks store 1.0, listing needs 1.1)".into())
+        Err("this store cannot list sessions (it speaks store 1.0, listing needs 1.1)".into())
     }
     /// 1.2: for every run its newest event of each of these kinds, runs in the order of `runs`. Enough for a list of
     /// runs without reading all of them. With a store that cannot do that, everything is read instead.

@@ -2,11 +2,12 @@
 
 use super::improve::{cost, words};
 use super::{IMPROVER, MOST_SETTINGS, Practice};
+use crate::catalogue;
 use crate::chat::Chat;
 use crate::compare::{self, Own, Setup, chance, dearest_call};
 use crate::copies::Source;
 use crate::fence;
-use crate::fork::worked_with;
+use crate::fork::{thought_with, worked_with};
 use crate::history::{first_words, store};
 use crate::keys;
 use crate::plugins::shell::reaches_out;
@@ -58,6 +59,9 @@ pub(super) struct Plan {
     pub(super) profile: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) model: Option<String>,
+    /// The effort level that the person had picked for them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) effort: Option<String>,
     /// Of each job, the same from the first comparison to the last.
     pub(super) checks: Vec<Vec<String>>,
     /// Ids of the skills that were on.
@@ -122,13 +126,20 @@ pub(super) fn settings(project: &Project, profile: &str) -> Vec<Setup> {
     let own = || Own { on: profile.into(), ..Own::default() };
     let mut all = vec![setup(PLAIN, "as it was", own())];
     let Some(name) = &project.model else { return all };
-    let extra = &project.models[name].extra;
+    let Some(model) = project.in_use() else { return all };
+    let extra = &model.extra;
     let with = |extra: Value| Own { extra: extra.as_object().cloned().unwrap_or_default(), ..own() };
     let (mut first, mut last) = (vec![], vec![]);
     let on = "the same model, allowed to think first";
     let off = "the same model, without thinking first";
     // Only knobs this provider is known to have, because the config uses them already.
     let off_now = told_not_to_think(extra);
+    let levels = catalogue::levels_of(&model);
+    // The first of these that it has, if that is known. With a single level there is nothing to change.
+    let one_of = |levels_wanted: &[&str]| {
+        let has = |level: &&&str| levels.as_ref().is_none_or(|all| all.len() > 1 && all.iter().any(|l| l == **level));
+        levels_wanted.iter().find(has).map(|level| level.to_string())
+    };
     if let Some(now) = extra.get("thinking").and_then(|t| t["type"].as_str()) {
         match now == "disabled" {
             true => first.push(setup("thinking", on, with(json!({"thinking": {"type": "enabled"}})))),
@@ -142,24 +153,26 @@ pub(super) fn settings(project: &Project, profile: &str) -> Vec<Setup> {
             with(json!({"enable_thinking": !now})),
         ));
     } else if off_now {
-        first.push(setup("thinking", on, with(json!({"reasoning_effort": "medium"}))));
+        let level = match &levels {
+            Some(levels) => catalogue::nearest("medium", levels),
+            None => Some("medium".into()),
+        };
+        first.extend(level.map(|level| setup("thinking", on, with(json!({"reasoning_effort": level})))));
     }
     if !off_now {
         // The one that is part of the usual interface.
         let now = extra.get("reasoning_effort").and_then(Value::as_str);
-        if !matches!(now, Some("high" | "xhigh" | "max")) {
-            first.push(setup(
-                "think-more",
-                "the same model, told to think more",
-                with(json!({"reasoning_effort": "high"})),
-            ));
+        if let Some(level) = one_of(&["high", "xhigh", "max"])
+            && !matches!(now, Some("high" | "xhigh" | "max"))
+        {
+            let why = "the same model, told to think more";
+            first.push(setup("think-more", why, with(json!({"reasoning_effort": level}))));
         }
-        if !matches!(now, Some("low" | "minimal" | "none")) {
-            last.push(setup(
-                "think-less",
-                "the same model, told to think less",
-                with(json!({"reasoning_effort": "low"})),
-            ));
+        if let Some(level) = one_of(&["low", "minimal"])
+            && !matches!(now, Some("low" | "minimal" | "none"))
+        {
+            let why = "the same model, told to think less";
+            last.push(setup("think-less", why, with(json!({"reasoning_effort": level}))));
         }
     }
     let ready = |m: &crate::model::Model| m.price.is_some() && m.key_env.as_ref().is_none_or(|k| keys::has(k));
@@ -218,8 +231,13 @@ pub(super) fn finished(later: &[Event]) -> Option<&Event> {
 }
 
 impl Plan {
+    pub(super) fn with(&self) -> (Option<&str>, Option<&str>) {
+        (self.model.as_deref(), self.effort.as_deref())
+    }
+
     fn source(&self, run: &str, i: usize, mut events: Vec<Event>) -> Result<Vec<Event>, String> {
-        let wrong = "the original request cannot be identified. Start a new practice with `harewire practice <run>`";
+        let wrong =
+            "the original request cannot be identified. Start a new practice with `harewire practice <session>`";
         if self.runs.get(i).is_none_or(|r| r != run) || events.is_empty() {
             return Err(wrong.into());
         }
@@ -259,14 +277,14 @@ fn job(
     events: Vec<Event>,
 ) -> Result<Job, String> {
     if events.first().is_some_and(|e| e.data["practice"].is_object() || e.data["applied"].is_object()) {
-        return Err("that run was no job: it wrote notes for practice, or brought files in from a copy".into());
+        return Err("that session was no job: it wrote notes for practice, or brought files in from a copy".into());
     }
     if let Some(comparison) = events.first().and_then(|e| e.data["comparison"]["comparison"].as_u64()) {
         let started =
             store.events(PROJECT)?.into_iter().filter(|e| e.kind == "comparison.started").nth(comparison as usize - 1);
         if let Some(n) = started.and_then(|e| e.data["part"]["practice"].as_u64()) {
             return Err(format!(
-                "that was a try in practice {n}, on a job that is practised already. Practise the job itself: `harewire runs` lists it"
+                "that was a try in practice {n}, on a job that is practised already. Practise the job itself: `harewire sessions` lists it"
             ));
         }
     }
@@ -361,7 +379,7 @@ pub fn start(plain: &Project, ask: &Ask, screen: &Screen) -> Result<bool, String
     if plain.config.snapshot.is_none() {
         return Err(format!(
             "practice begins with the files as they were before the job, and nobody kept those: {FILE} has no [snapshot]. Add these lines, do the job again, \
-             and practise that run:\n\n[snapshot]\nuse = \"snapshot.local\"\nconfig = {{ path = \".harewire/files.db\" }}"
+             and practise that session:\n\n[snapshot]\nuse = \"snapshot.local\"\nconfig = {{ path = \".harewire/files.db\" }}"
         ));
     }
     fence::needed_for_tries(plain)?;
@@ -374,7 +392,7 @@ pub fn start(plain: &Project, ask: &Ask, screen: &Screen) -> Result<bool, String
     let mut jobs = vec![];
     for run in &ask.runs {
         let log = store.events(run)?;
-        jobs.push(job(plain, &mut *store, run, &checks, log).map_err(|e| format!("run {}: {e}", name(run)))?);
+        jobs.push(job(plain, &mut *store, run, &checks, log).map_err(|e| format!("session {}: {e}", name(run)))?);
     }
     if let Some(bare) = jobs.iter().find(|j| j.checks.is_empty()) {
         let Some(check) = ask_for_a_check(plain, &name(&bare.run), &bare.goal, screen)? else { return Ok(false) };
@@ -384,11 +402,11 @@ pub fn start(plain: &Project, ask: &Ask, screen: &Screen) -> Result<bool, String
     let mut with = vec![];
     for job in &jobs {
         let (profile, model) = worked_with(&job.events);
-        with.push((profile.unwrap_or(PLAIN.into()), model));
+        with.push((profile.unwrap_or(PLAIN.into()), model, thought_with(&job.events)));
     }
     with.dedup();
-    let [(profile, model)] = &with[..] else {
-        return Err("these runs worked with different profiles or models, so their tries would not compare. Practise them one by one".into());
+    let [(profile, model, effort)] = &with[..] else {
+        return Err("these sessions worked with different profiles, models or effort levels, so their tries would not compare. Practise them one by one".into());
     };
     // What the runs were allowed. Our file tools stay in the copy, so that is as it was. For anything else the log of the
     // project is not enough, because whoever hands over a project hands over its log: a person says it again.
@@ -412,7 +430,8 @@ pub fn start(plain: &Project, ask: &Ask, screen: &Screen) -> Result<bool, String
     }
     // As the runs were set up, with what the person allows for this practice.
     let base = Own { on: profile.clone(), ..Own::default() };
-    let project = compare::enter(plain, (PLAIN, Some(&base)), model.as_deref(), &allow, ask.trust)?;
+    let project =
+        compare::enter(plain, (PLAIN, Some(&base)), (model.as_deref(), effort.as_deref()), &allow, ask.trust)?;
     let same = all(&events).iter().rposition(|(e, later)| {
         e.data["runs"] == json!(ask.runs)
             && finished(later).is_none()
@@ -493,6 +512,7 @@ pub fn start(plain: &Project, ask: &Ask, screen: &Screen) -> Result<bool, String
         goal: jobs[0].goal.clone(),
         profile: profile.clone(),
         model: model.clone(),
+        effort: effort.clone(),
         checks: jobs.iter().map(|j| j.checks.clone()).collect(),
         skills: plain.skills.iter().map(|u| u.skill.id()).collect(),
         settings,
@@ -518,7 +538,7 @@ pub fn start(plain: &Project, ask: &Ask, screen: &Screen) -> Result<bool, String
 
     // ---- say it, and ask
     let runs: Vec<_> = ask.runs.iter().map(|r| name(r)).collect();
-    let which = if runs.len() == 1 { format!("run {}", runs[0]) } else { format!("runs {}", runs.join(", ")) };
+    let which = if runs.len() == 1 { format!("session {}", runs[0]) } else { format!("sessions {}", runs.join(", ")) };
     eprintln!("{}  {}\n", screen.bold(&format!("Practice on {which}")), safe(&first_words(&one_line(&plan.goal), 90)));
     let names: Vec<_> = plan.settings.iter().map(|s| s.name.as_str()).collect();
     let each = match jobs.len() {
@@ -568,14 +588,14 @@ pub fn start(plain: &Project, ask: &Ask, screen: &Screen) -> Result<bool, String
     }
     for (run, file) in &both {
         eprintln!(
-            "  Run {run} changed {0}, which its check names. I take {0} for the work, so tries may change it too. If the right answer is in there, say no: \
-             put it where no run can change it, and do the job again.",
+            "  Session {run} changed {0}, which its check names. I take {0} for the work, so tries may change it too. If the right answer is in there, say no: \
+             put it where no session can change it, and do the job again.",
             safe(&one_line(file))
         );
     }
     for (run, command, why) in reach.iter().take(5) {
         eprintln!(
-            "  Run {run} did `{}`. Not in practice: {why}. If it is harmless: --allow \"shell = …\"",
+            "  Session {run} did `{}`. Not in practice: {why}. If it is harmless: --allow \"shell = …\"",
             clip(&one_line(command), 80)
         );
     }
@@ -591,9 +611,11 @@ pub fn start(plain: &Project, ask: &Ask, screen: &Screen) -> Result<bool, String
     if !again.is_empty() {
         let list = again.iter().map(|g| safe(&one_line(g))).collect::<Vec<_>>().join("`, `");
         match asks || ask.trust {
-            true => eprintln!("  Allowed in the copies, because it was for these runs: `{list}`."),
+            true => eprintln!("  Allowed in the copies, because it was for these sessions: `{list}`."),
             false => {
-                eprintln!("  These runs were also allowed `{list}`. Practice is not, unless you say so with --allow.")
+                eprintln!(
+                    "  These sessions were also allowed `{list}`. Practice is not, unless you say so with --allow."
+                )
             }
         }
     }
@@ -673,8 +695,9 @@ pub(super) fn ask_for_a_check(
     goal: &str,
     screen: &Screen,
 ) -> Result<Option<String>, String> {
-    let why =
-        format!("run {run} has no check, so I cannot tell what helps: only a check can say whether a result is right");
+    let why = format!(
+        "session {run} has no check, so I cannot tell what helps: only a check can say whether a result is right"
+    );
     if !term::someone_is_here() {
         return Err(format!(
             "{why}. Name a command that succeeds only then: --check \"…\". To get help with writing one: harewire chat"
@@ -720,7 +743,7 @@ pub fn go_on(project: &Project, n: Option<u64>, ask: &Ask, screen: &Screen) -> R
             let how = match end.data["end"].as_str() {
                 Some("money") => "it ran out of money. Give it more with --usd",
                 Some("setting") => "a setting was enough. To write notes all the same: --teach",
-                Some("changed") => "the setup was changed since it began. Practise the runs again",
+                Some("changed") => "the setup was changed since it began. Practise the sessions again",
                 _ => "`harewire practice` shows what came of it",
             };
             return Err(format!("practice {n} is finished: {how}"));
@@ -790,5 +813,9 @@ mod tests {
         assert_eq!(of(""), "plain think-more b think-less");
         assert_eq!(of("extra = { reasoning_effort = \"high\" }"), "plain b think-less");
         assert_eq!(of("extra = { thinking = { type = \"enabled\" } }"), "plain think-more b no-thinking");
+        // Only levels that it has, if the config or the list of models says which.
+        assert_eq!(of("levels = [\"low\", \"medium\"]"), "plain b think-less");
+        assert_eq!(of("levels = [\"max\"]"), "plain b");
+        assert_eq!(of("levels = [\"none\"]\nextra = { reasoning_effort = \"none\" }"), "plain b");
     }
 }

@@ -337,6 +337,7 @@ impl<'a> LoopHost<'a> {
         }
         self.log("question", asked).map_err(Err)?;
         let wider = offer.wider.as_ref().map_or("", |w| &w.covers);
+        let began = Instant::now();
         let question = Question {
             call,
             tool,
@@ -344,12 +345,12 @@ impl<'a> LoopHost<'a> {
             args,
             subject,
             workspace,
+            preview: self.tool_sets[o.slot].tools.preview(&o.inner, args, workspace),
             why: &why,
             covers: &offer.covers,
             needs: needs.as_deref(),
             wider,
         };
-        let began = Instant::now();
         let mut answer = self.frontend.ask(&question, &self.stop);
         let mut offer = offer;
         if let (Answer::Wider, Some(wider)) = (&answer, offer.wider.take()) {
@@ -422,7 +423,7 @@ impl<'a> LoopHost<'a> {
             if !told {
                 self.log(
                     "loop.note",
-                    json!({"text":"Waiting for another run to finish changing files. Ctrl+C stops this run."}),
+                    json!({"text":"Waiting for another session to finish changing files. Ctrl+C stops this session."}),
                 )?;
                 told = true;
             }

@@ -10,6 +10,7 @@ A few lines about one job are useful. Answer whichever questions fit.
 6. Did a comparison help you choose a setup?
 7. Was the time or cost a surprise?
 8. What would make you use it again?
+9. If you used the window, what did you look for and not find?
 
 ## If you read the code
 
@@ -25,6 +26,9 @@ Pick one. An opinion with a reason helps as much as a fault.
 4. **Is the pi adapter worth keeping?** Mask and Habit need it, and it shows that a loop can be swapped.
    It is also tied to one version of pi, and everything has to be tested twice.
 
+5. **Would you trust the window?** It is a page on `127.0.0.1` with a ticket that works once and a key. Look at
+   `crates/harewire/src/app/door.rs` and at [what page and program agreed on](docs/development/app-contract.md).
+
 AI agents wrote most of the code and the documents, directed by one maintainer.
 
 ## Report a fault
@@ -33,13 +37,13 @@ AI agents wrote most of the code and the documents, directed by one maintainer.
 the fault, what you expected and what happened. Include your Windows and
 Harewire versions, the model name or script, and any relevant plugin.
 
-In the affected project, find the run number and inspect it locally.
+In the affected project, find the session number and inspect it locally.
 Replace `3` with the number you saw. If you followed [Try Harewire](TRY-IT.md),
 use `& $hw` in place of `harewire`.
 
 ```powershell
 harewire --version
-harewire runs
+harewire sessions
 harewire show 3
 ```
 

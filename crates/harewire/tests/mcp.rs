@@ -126,7 +126,7 @@ fn the_person_is_asked_for_each_tool_and_sees_exactly_what_will_run() {
     let testbed = testbed(&steps.join(", "), ASK, &stdio(""));
     let mut person = Person::says([Answer::Run, Answer::No("leave that".into()), Answer::Nobody]);
     let o = go(&testbed, &mut plugins(&testbed), &[], &mut person);
-    // "This run" for echo covers echo and nothing else of that server.
+    // "This session" for echo covers echo and nothing else of that server.
     assert_eq!(person.asked, [r#"srv/echo {"text":"one"}"#, r#"srv/shell {"command":"x"}"#, "srv/evil {}"]);
     assert_eq!(person.covers[0], "every call of srv/echo");
     assert_eq!(reached(&testbed), ["echo", "echo"]);

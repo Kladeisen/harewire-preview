@@ -62,7 +62,7 @@ From: NAME_1 <EMAIL_1>
 I have moved and have a new number: PHONE_1. Please send the refund to account ACCOUNT_1, not to the old one.
 ```
 
-Then work as before. The first time, Harewire asks if it may start these programs; in a script, add `--trust` once. You can stop a run and go
+Then work as before. The first time, Harewire asks if it may start these programs; in a script, add `--trust` once. You can stop a session and go
 on with `harewire resume`: it keeps its stand-ins. `harewire undo` works as always.
 
 ## What it hides
@@ -81,7 +81,7 @@ on with `harewire resume`: it keeps its stand-ins. `harewire undo` works as alwa
   Anywhere else small letters stay as they are, because they could be the model's own, such as a variable `name_1`.
 - **A key or password only goes back into files,** never into a command, an answer or another tool. The model is told why.
 - A call is held back if a stand-in in it stands for nothing (`EMAIL_9`) or could do harm in a command (a name with `&` in it).
-- At the end of a run one line says what was hidden.
+- At the end of a request one line says what was hidden.
 
 **Spoilt letters.** Windows often shows a file with wrong letters: `type` makes `Bj°rn` of Bjørn, and `Get-Content` makes `BjA,rn` or `BjÃ¸rn`.
 Mask finds the names on your list in these forms, too, and in your files the model writes them as they should be. Sometimes a letter is lost:
@@ -100,7 +100,7 @@ answer, because Harewire gives a loop no way to ask. If Mask only finds out late
 - **It does not find every name with spoilt letters:** only those on your list, and `Bø` alone not if PowerShell makes `BA,` of it. Where
   PowerShell writes O for Ø, as on a PC with American settings, `Bjorn` is hidden but comes back as `Bjorn`.
 - **It does not clean the log on your PC.** Harewire's log, `.harewire/runs.db` in your project, still has the real names, numbers and
-  passwords that the run came across, and now also which stand-in is which. Who can read that file can read them. The same goes for `names.txt`:
+  passwords that the session came across, and now also which stand-in is which. Who can read that file can read them. The same goes for `names.txt`:
   keep it out of Git.
 - **It does not make a text anonymous.** Street addresses, birth dates, employers and illnesses go out, and the model reads the whole story.
 - **It does not know every number.** Door codes, user names, customer numbers and British bank accounts go out. So does a Norwegian landline
@@ -187,7 +187,7 @@ of source code in about 0.1 seconds, and through as much text full of names and 
 ## Take it out
 
 Put your old `[loop]` part back. Mask leaves nothing behind ([checked](evidence/summary.txt)). `names.txt` stays because it is yours, and so does
-Harewire's note that you once agreed to start these programs. A run that began with Mask can go on without it, but then everything is sent
+Harewire's note that you once agreed to start these programs. A session that began with Mask can go on without it, but then everything is sent
 again, with the real texts.
 
 ## Tests

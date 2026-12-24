@@ -281,7 +281,7 @@ const host = between({
     if (!log) {
       request = null;
       if (verb === "forget") return answer(command(new Memory(), verb, which));
-      const why = "I cannot verify this run in the project log.";
+      const why = "I cannot verify this session in the project log.";
       if (mine) return answer(why);
       note(why + " The model will handle it.");
       return inner(job);

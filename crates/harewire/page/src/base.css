@@ -1,0 +1,314 @@
+/* Colours, letters, and the picture behind everything. Amber: it waits for you, or it works. Green: checks passed.
+   Red: it failed. Everything else is ink on paper. */
+:root {
+  color-scheme: light;
+  --sheet: 250 251 252;
+  --side: 243 246 248;
+  --bg: #e8edf1;
+  --ink: #16202a;
+  --soft: #43505c;
+  --line: rgb(22 32 42 / 0.17);
+  --fill: rgb(22 32 42 / 0.055);
+  --hover: rgb(22 32 42 / 0.09);
+  --solid: #fbfcfd;
+  --warm: #875000;
+  --lamp: #e39a2d;
+  --good: #17633f;
+  --bad: #a12c26;
+  --focus: #1f6f9c;
+  --then: #7f8f9d;
+  --plus: rgb(23 99 63 / 0.13);
+  --minus: rgb(161 44 38 / 0.11);
+  --body: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --display: Bahnschrift, "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  /* The column in the middle, and how much of the picture is covered where words stand.
+     tint: everywhere. deep: behind the column. thick: list and status line. glass: boxes. */
+  --col: 740px;
+  --edge: max(24px, calc(50% - var(--col) / 2));
+  --veil: 244 248 251;
+  --tint: 0.12;
+  --deep: 0.86;
+  --thick: 0.9;
+  --glass: 0.9;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --sheet: 18 26 37;
+  --side: 10 16 25;
+  --bg: #0d141b;
+  --ink: #e9eef3;
+  --soft: #aebbc7;
+  --line: rgb(222 233 245 / 0.13);
+  --fill: rgb(233 238 243 / 0.06);
+  --hover: rgb(233 238 243 / 0.11);
+  --solid: #141d29;
+  --warm: #f3b75f;
+  --lamp: #f0ab45;
+  --good: #85d3a6;
+  --bad: #ffa297;
+  --focus: #7fc2ef;
+  --then: #6d8093;
+  --plus: rgb(133 211 166 / 0.14);
+  --minus: rgb(255 162 151 / 0.13);
+  --veil: 7 13 23;
+  --tint: 0.3;
+  --deep: 0.6;
+  --thick: 0.62;
+  --glass: 0.72;
+}
+/* A bright picture behind a dark page */
+[data-theme="dark"][data-glare] {
+  --tint: 0.46;
+  --deep: 0.7;
+  --thick: 0.8;
+  --glass: 0.86;
+}
+html[data-scene="off"] {
+  --deep: 0 !important;
+  --thick: 1 !important;
+  --glass: 1 !important;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+html {
+  scrollbar-color: rgb(128 142 156 / 0.55) transparent;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 0.9375rem/1.55 var(--body);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+ul,
+ol,
+dl,
+dd,
+pre,
+blockquote {
+  margin: 0;
+  padding: 0;
+  font-weight: inherit;
+  font-size: inherit;
+}
+ul,
+ol {
+  list-style: none;
+}
+code,
+pre {
+  font-family: var(--mono);
+  font-size: 0.865em;
+  font-variant-ligatures: none;
+}
+code {
+  overflow-wrap: anywhere;
+}
+pre code {
+  font-size: inherit;
+}
+strong {
+  font-weight: 640;
+}
+/* A letter that nobody can see, as a code */
+mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: var(--lamp);
+  color: #16202a;
+}
+[hidden] {
+  display: none !important;
+}
+.icon,
+.mark {
+  flex: none;
+  display: block;
+}
+.warm {
+  color: var(--warm);
+}
+.good {
+  color: var(--good);
+}
+.bad {
+  color: var(--bad);
+}
+.soft {
+  color: var(--soft);
+}
+/* For those who listen */
+.heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---- the picture, and what lies between it and the words ---- */
+#scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+#scene canvas {
+  position: absolute;
+  top: 0;
+  right: 0;
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+#scene canvas.there {
+  opacity: 1;
+}
+#scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--veil) / var(--tint));
+  transition: background 0.3s;
+}
+html[data-scene="off"] #scene {
+  display: none;
+}
+noscript {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  padding: 40px;
+  background: var(--bg);
+}
+
+/* ---- buttons and small lines that stand in several places ---- */
+.push {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgb(var(--sheet) / var(--glass));
+  font-size: 0.9062rem;
+  line-height: 1.35;
+}
+.push:not(.main):enabled:hover {
+  background: rgb(var(--sheet));
+}
+.push.main {
+  background: var(--ink);
+  color: var(--solid);
+  border-color: var(--ink);
+}
+.push.main:enabled:hover {
+  opacity: 0.88;
+}
+.quiet {
+  padding: 2px 7px;
+  margin: -2px -5px;
+  border-radius: 5px;
+  font-size: 0.875rem;
+}
+.quiet:hover {
+  background: var(--hover);
+}
+.fine {
+  font-size: 0.8438rem;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+/* Something is there that is not shown */
+.missing {
+  padding-top: 6px;
+  font-size: 0.8438rem;
+  color: var(--warm);
+}
+.command {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--ink);
+}
+.copy {
+  padding: 0 7px 1px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--soft);
+  font: 400 0.75rem/1.5 var(--body);
+  white-space: nowrap;
+}
+.copy:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+kbd {
+  font: 0.75rem/1 var(--mono);
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.beats {
+  animation: beat 1.8s ease-in-out infinite;
+}
+.arrive {
+  animation: arrive 0.16s ease-out;
+}
+@keyframes beat {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}

@@ -420,7 +420,10 @@ impl StorePlugin for StdioStore {
     }
     fn runs(&mut self) -> Result<Vec<String>, String> {
         if self.minor < 1 {
-            return Err(format!("store plugin `{}` speaks store 1.0, listing runs needs 1.1", self.pipe.slot.name()));
+            return Err(format!(
+                "store plugin `{}` speaks store 1.0, listing sessions needs 1.1",
+                self.pipe.slot.name()
+            ));
         }
         self.pipe.ask("runs", json!({}), ANSWER_TIMEOUT, None)
     }

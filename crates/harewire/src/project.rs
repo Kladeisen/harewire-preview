@@ -5,9 +5,11 @@
 //! | `tools = ["shell"]` | one `[[tool]]` slot each |
 //! | `[mcp.docs]` | a `[[tool]]` slot with `use = "mcp"` and `name = "docs"` |
 //! | `model = "go"` with `[models.go]` | `model` in the loop's config, and its key in the loop's `env` |
+//! | `model = "go/glm-5.4"` | the same with another model of that provider, see `crate::catalogue` |
 //! | `allow`, `checks`, `[budget]` | the grants, checks and limits of each request |
 //! | `fence`, `read`, `closed` | what commands may touch, see `crate::fence` |
 
+use crate::catalogue;
 use crate::fence::{self, Rules};
 use crate::http::Url;
 use crate::keys;
@@ -68,6 +70,15 @@ pub struct Budget {
     pub usd: Option<f64>,
 }
 
+impl Budget {
+    pub fn steps(&self) -> u32 {
+        self.steps.unwrap_or(60)
+    }
+    pub fn seconds(&self) -> u64 {
+        (self.minutes.unwrap_or(20.0) * 60.0).clamp(1.0, 1e8) as u64
+    }
+}
+
 #[derive(Clone)]
 pub struct Project {
     pub config: Config,
@@ -75,6 +86,12 @@ pub struct Project {
     pub models: BTreeMap<String, Model>,
     /// The name of the model in use, if the config has any.
     pub model: Option<String>,
+    /// The config names a model that its provider no longer has. This says so. Looking back works all the same.
+    pub gone: Option<String>,
+    /// How hard the person wants it to think, and about which model that was said.
+    pub(crate) wish: Option<(String, String)>,
+    /// What that is for the model in use.
+    pub(crate) level: Option<String>,
     pub allow: Vec<String>,
     pub checks: Vec<String>,
     /// Project paths that tries in a comparison (including practice) must leave alone.
@@ -96,6 +113,8 @@ pub struct Project {
     pub fence: Option<Rules>,
     /// In practice: scripts of skills that visibly reach out do not run, except what these grants cover.
     pub inside_only: Option<Vec<String>>,
+    /// A person is here and can answer: at the terminal, or in the app's window.
+    pub person: bool,
 }
 
 /// A built-in tool plugin by its name.
@@ -128,13 +147,17 @@ pub fn find() -> Option<PathBuf> {
 
 impl Project {
     pub fn load(path: &Path) -> Result<Project, String> {
-        let (file, full): (File, _) = read(path)?;
+        let (mut file, full): (File, _) = read(path)?;
         let dir = full.parent().unwrap_or(Path::new(".")).to_path_buf();
         let mut tool: Vec<Slot> = file.tools.into_iter().map(bare_slot).chain(file.tool).collect();
         for (name, server) in file.mcp {
             tool.push(mcp_slot(name, server).map_err(|e| format!("{}: {e}", path.display()))?);
         }
-        for (name, m) in &file.models {
+        for (name, m) in &mut file.models {
+            if let Some(levels) = &mut m.levels {
+                *levels = catalogue::levels_of_config(levels)
+                    .map_err(|e| format!("{}: [models.{name}]: `levels`: {e}", path.display()))?;
+            }
             // Never repeat what is there: it may be the key itself.
             if m.key_env.as_ref().is_some_and(|k| !keys::valid_name(k) || k.starts_with("sk")) {
                 return Err(format!(
@@ -199,6 +222,9 @@ impl Project {
             file: full,
             models: file.models,
             model: None,
+            gone: None,
+            wish: None,
+            level: None,
             allow: file.allow,
             checks: file.checks,
             keep,
@@ -211,10 +237,18 @@ impl Project {
             withdrawn: vec![],
             fence: file.fence.then_some(rules),
             inside_only: None,
+            person: crate::term::someone_is_here(),
         };
         let only = (project.models.len() == 1).then(|| project.models.keys().next().cloned()).flatten();
         match file.model.or(only) {
-            Some(name) => project.choose(&name)?,
+            Some(name) => {
+                if let Err(why) = project.choose(&name) {
+                    // A name that was right once must not keep anybody from their earlier work.
+                    let Some((section, _)) = catalogue::section_of(&project, &name) else { return Err(why) };
+                    project.choose(&section)?;
+                    project.gone = Some(why);
+                }
+            }
             None if project.models.is_empty() => {}
             None => {
                 return Err(format!(
@@ -264,18 +298,22 @@ impl Project {
         names.filter_map(value).map(|v| v.trim().to_string()).filter(|v| v.len() >= 8).collect()
     }
 
-    pub fn names(&self) -> Vec<&str> {
-        self.models.keys().map(String::as_str).collect()
+    /// The models that the config itself has.
+    pub fn sections(&self) -> impl Iterator<Item = (&String, &Model)> {
+        self.models.iter().filter(|(_, m)| m.of.is_none())
     }
 
-    /// Put another of the config's models in the loop plugin.
+    pub fn names(&self) -> Vec<&str> {
+        self.sections().map(|(name, _)| name.as_str()).collect()
+    }
+
+    /// Put another model in the loop plugin: one of the config's, or `go/glm-5.4`, the model `glm-5.4` at the provider of
+    /// [models.go].
     pub fn choose(&mut self, name: &str) -> Result<(), String> {
-        let model = self.models.get(name).ok_or_else(|| match self.models.is_empty() {
-            true => format!("there is no model `{name}`: {} has no [models.…]", self.file.display()),
-            false => {
-                format!("there is no model `{name}` in {}. There is: {}", self.file.display(), self.names().join(", "))
-            }
-        })?;
+        let (name, model) = match self.models.get(name) {
+            Some(model) => (name.to_string(), model.clone()),
+            None => catalogue::find(self, name)?,
+        };
         let slot = &mut self.config.r#loop;
         let config = slot.config.get_or_insert_with(|| json!({}));
         if !config.is_object() {
@@ -288,18 +326,25 @@ impl Project {
         if let Some(old) = self.model.as_ref().and_then(|n| self.models[n].key_env.clone()) {
             slot.env.retain(|e| *e != old);
         }
-        config["model"] = json!(model);
         if let Some(key) = model.key_env.as_ref().filter(|k| !slot.env.contains(k)) {
             slot.env.push(key.clone());
         }
-        self.model = Some(name.into());
+        self.models.insert(name.clone(), model);
+        (self.model, self.gone) = (Some(name), None);
+        self.put();
         Ok(())
     }
 
     /// The model in use, for showing.
     pub fn model_line(&self) -> String {
         match &self.model {
-            Some(name) => format!("{name} ({})", self.models[name].model),
+            Some(name) => {
+                // `go/glm-5.4` says it already.
+                let model = &self.models[name];
+                let what = if model.of.is_some() { String::new() } else { format!(" ({})", model.model) };
+                let effort = self.level.as_ref().map_or(String::new(), |l| format!(", effort {l}"));
+                format!("{name}{what}{effort}")
+            }
             None => self.config.r#loop.id.clone(),
         }
     }
@@ -330,21 +375,24 @@ impl Project {
     pub(crate) fn task_in(&self, goal: &str, workspace: &Path, checks: &[String]) -> Result<Task, String> {
         let priced = |name: &String| self.models[name].price.is_some();
         if let (Some(_), Some(name)) = (self.budget.usd, self.model.as_ref().filter(|n| !priced(n))) {
+            let price = match self.models[name].of {
+                None => format!("Give [models.{name}] a `price`"),
+                Some(_) => "Pick another model".into(),
+            };
             return Err(format!(
                 "there is a money budget, but the price of `{name}` is not known, so it could not be kept. \
-                 Give [models.{name}] a `price`, or take `usd` out of [budget] in {}",
+                 {price}, or take `usd` out of [budget] in {}",
                 self.file.display()
             ));
         }
-        let minutes = self.budget.minutes.unwrap_or(20.0);
-        let alone = !crate::term::someone_is_here();
+        let alone = !self.person;
         let grants = self.grants();
         Ok(Task {
             goal: goal.into(),
             workspace: workspace.into(),
             grants: grants.clone(),
-            max_steps: self.budget.steps.unwrap_or(60),
-            max_seconds: (minutes * 60.0).clamp(1.0, 1e8) as u64,
+            max_steps: self.budget.steps(),
+            max_seconds: self.budget.seconds(),
             max_tokens: self.budget.tokens,
             max_usd: self.budget.usd,
             instructions: Some(self.tell(workspace, checks, alone.then_some(&grants))),

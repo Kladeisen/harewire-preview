@@ -97,7 +97,7 @@ if (import.meta.main) {
       evidence.write(name + ".json", JSON.stringify(run, null, 2), lab);
       console.log(name + " Signal\n" + run.events.at(-1).data.text);
     }
-    console.log("The log is unchanged and the original run still opens.");
+    console.log("The log is unchanged and the original session still opens.");
   } finally {
     lab.close();
   }

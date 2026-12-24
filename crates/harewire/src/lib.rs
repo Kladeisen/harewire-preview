@@ -1,5 +1,7 @@
 //! The plugins that ship with harewire, the config file, and everything a person sees in a terminal.
 
+pub mod app;
+pub mod catalogue;
 pub mod chat;
 pub mod compare;
 pub mod copies;

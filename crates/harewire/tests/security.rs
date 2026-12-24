@@ -98,7 +98,7 @@ fn yes_for_this_run_to_one_tool_of_a_server_covers_only_that_tool() {
     let testbed = testbed(steps, ASK, &hostile("star"));
     let mut person = Person::says([Answer::Run]);
     go(&testbed, &[], &mut person);
-    // A tool called `*` would make "this run" mean every tool of that server. There is no such tool any more.
+    // A tool called `*` would make "this session" mean every tool of that server. There is no such tool any more.
     assert_eq!((person.asked, person.covers), (vec!["srv/wipe {}".to_string()], vec!["every call of srv/wipe".into()]));
     assert_eq!(fs::read_to_string(testbed.dir.join("srv.log")).unwrap().trim(), "wipe");
 }
@@ -464,6 +464,47 @@ fn a_tool_name_from_the_model_cannot_drive_the_terminal() {
 }
 
 // ---- claim 6: file tools -----------------------------------------------------------------------
+
+/// Found when the app was reviewed: with the person's own folder as the project, the key of the running app could be read without a
+/// question, because the window's browser keeps it on the disk.
+#[test]
+fn file_tools_keep_out_of_harewires_own_folder_when_it_lies_in_the_project() {
+    let own = "AppData/Local/harewire";
+    let steps = [
+        r#"{ tool = "file.read", args = { path = "AppData/Local/HAREWIRE/window/key.txt" } }"#,
+        r#"{ tool = "file.list", args = { path = "AppData/Local/harewire" } }"#,
+        r#"{ tool = "file.list", args = { path = ".", depth = 9 } }"#,
+        r#"{ tool = "file.search", args = { pattern = "SESAME" } }"#,
+        r#"{ tool = "file.write", args = { path = "AppData/Local/harewire/trusted.json", content = "{}" } }"#,
+        r#"{ tool = "file.read", args = { path = "AppData/Local/other.txt" } }"#,
+    ];
+    let tools =
+        ["file.read", "file.list", "file.search", "file.write"].map(|t| format!("[[tool]]\nuse = \"{t}\"\n")).concat();
+    let testbed =
+        Testbed::apart("own-folder").config(&[&scripted(&steps.join(", ")), GRANTS, SQLITE, SNAPSHOT, &tools]);
+    fs::create_dir_all(testbed.dir.join(own).join("window")).unwrap();
+    fs::write(testbed.dir.join(own).join("window/key.txt"), "SESAME").unwrap();
+    fs::write(testbed.dir.join("AppData/Local/other.txt"), "of the person, with SESAME, too").unwrap();
+    let mut call = testbed.command(&["--trust", "--allow", "file.*", "look around"]);
+    call.env("HAREWIRE_HOME", testbed.dir.join(own));
+    assert_eq!(finish(call).code, 0);
+    let mut store = harewire::history::store(&project(&testbed)).unwrap();
+    let id = harewire_core::log::numbered(&mut *store).unwrap()[0].clone();
+    let said: Vec<String> = testbed
+        .events(&id)
+        .iter()
+        .filter(|e| e.kind == "tool.outcome" || e.kind == "tool.denied")
+        .map(|e| e.data.to_string())
+        .collect();
+    assert_eq!(said.len(), steps.len(), "{said:#?}");
+    for i in [0, 1, 4] {
+        assert!(said[i].contains("own bookkeeping"), "step {i}: {}", said[i]);
+    }
+    assert!(!said[2].contains("key.txt") && said[2].contains("other.txt"), "{}", said[2]);
+    assert!(!said[3].contains("key.txt:1") && said[3].contains("other.txt"), "{}", said[3]);
+    assert!(said[5].contains("of the person"), "what lies beside it can be read as before: {}", said[5]);
+    assert_ne!(fs::read_to_string(testbed.dir.join(own).join("trusted.json")).unwrap_or_default(), "{}");
+}
 
 #[test]
 fn file_tools_stay_inside_and_off_the_guarded_places() {

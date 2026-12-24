@@ -51,7 +51,7 @@ pub(crate) struct Past {
     pub story: Vec<Entry>,
     /// Said by a person, not saved by the loop.
     pub message: Option<String>,
-    /// "This run" answers.
+    /// "This session" answers.
     pub grants: Vec<String>,
     /// File changes were taken back and the model has not been told.
     pub undone: bool,
@@ -142,9 +142,9 @@ pub fn unknown_output(output: &str) -> String {
 /// `this_loop` is the loop that will read the result: it gets back only what it wrote itself.
 pub(crate) fn read_past(run: &str, events: &[Event], this_loop: &str) -> Result<Past, String> {
     let events = whole(events)?;
-    let first = events.first().ok_or_else(|| format!("no run `{run}` in this store"))?;
+    let first = events.first().ok_or_else(|| format!("no session `{run}` in this store"))?;
     let task = |v: &Value| {
-        serde_json::from_value::<Task>(v.clone()).map_err(|e| format!("run `{run}` has no readable task: {e}"))
+        serde_json::from_value::<Task>(v.clone()).map_err(|e| format!("session `{run}` has no readable task: {e}"))
     };
     let mut past = Past { task: task(&first.data["task"])?, ..Default::default() };
     past.goal = past.task.goal.clone();
@@ -364,20 +364,23 @@ pub fn cut(run: &str, events: &[Event], step: Option<u64>) -> Result<Cut, String
     let (i, end) = match step {
         Some(n) => {
             let i = steps.get((n as usize).wrapping_sub(1)).ok_or_else(|| match steps.len() {
-                0 => format!("run {run} never asked the model anything, so there is no step to go back to"),
-                1 => format!("run {run} has one step, so only --at 1 is possible"),
-                most => format!("run {run} has {most} steps, so --at can be 1 to {most}"),
+                0 => format!("session {run} never asked the model anything, so there is no step to go back to"),
+                1 => format!("session {run} has one step, so only --at 1 is possible"),
+                most => format!("session {run} has {most} steps, so --at can be 1 to {most}"),
             })?;
             (*i, *i)
         }
         None => {
             let from = request(all.len());
             let i = steps.iter().find(|i| **i > from);
-            (*i.ok_or("the last request of this run never got to the model, so there is nothing to go back to")?, from)
+            (
+                *i.ok_or("the last request of this session never got to the model, so there is nothing to go back to")?,
+                from,
+            )
         }
     };
     let task = serde_json::from_value(all[request(i)].data["task"].clone())
-        .map_err(|e| format!("run {run} has no readable task: {e}"))?;
+        .map_err(|e| format!("session {run} has no readable task: {e}"))?;
     let reaches_out = |e: &&Event| {
         let d = &e.data;
         e.kind == "tool.intent" && d["effect"] != "read" && (d["effect"] == "exec" || !d["file"].is_string())

@@ -3,6 +3,8 @@
 Five kinds of plugin, each behind one small contract. The Rust form is `crates/harewire-core/src/contract.rs`; the form for any other
 language is below. Both say the same thing.
 
+**A run is what people see as a session:** one conversation with its log. Fields, methods and event kinds call it `run`, and so does this page.
+
 | Contract | Now | How many | Its job | What it must answer |
 |---|---|---|---|---|
 | `loop` | 1.3 | one | drive the model until there is an answer | `run` |
@@ -76,7 +78,7 @@ A profile is another way to work, in `profiles/<name>.toml` beside `harewire.tom
 
 ```toml
 why = "think less, and no shell"         # needed: one line that says what it is for
-model = "other"                          # another of the config's [models]
+model = "other"                          # another of the config's [models], or "go/glm-5.4"
 extra = { reasoning_effort = "low" }     # how the model is asked; only fields that cannot change model or price
 instructions = "Read before you write."  # told to the model after the usual text
 drop = ["shell"]                         # tools the model does not get. The checks still have `shell`
@@ -100,7 +102,7 @@ safe to send to a model (`A-Z a-z 0-9 _ -`, at most 64 long, unique in the run).
 
 ## Grants
 
-A grant is one line of text. It means the same in `allow`, on the command line, in a task file, and when a person says "this run"
+A grant is one line of text. It means the same in `allow`, on the command line, in a task file, and when a person says "this session"
 or "this project". What a grant covers is the policy plugin's decision. The built-in policies read them like this:
 
 | Grant | Covers |
@@ -181,7 +183,7 @@ the process tree is killed. If only the call timed out, the loop can still use o
 - **Your policy decides alone.** It takes the place of the built-in one, so everything that you answer with `allow: true` runs without a question. If you want to forbid only one
   thing, answer the rest with `ask` (below), or people are not asked about anything any more.
 - **(1.1)** To let the person decide: `{allow: false, reason, ask: {grants: ["file.*"], covers: "any change to files here"}}`. `grants` is what
-  is remembered if the person says "this run" or "this project", `covers` is that in words. "Once" remembers nothing. With empty
+  is remembered if the person says "this session" or "this project", `covers` is that in words. "Once" remembers nothing. With empty
   `grants` the person can only answer for this one call. `subject` is empty when the call leaves that argument out.
   `reason` is shown to the person, below the question.
 - **(1.2)** `needs` says what a call wants besides the workspace: `""` nothing, it stays in the fence; `"internet"`, `"this-pc"` or `"everything"`. Not there: it does

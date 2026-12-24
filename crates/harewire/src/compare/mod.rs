@@ -133,7 +133,7 @@ pub fn still_fits(plain: &Project, n: u64) -> Result<(), String> {
     let (plan, ..) = known(n, &mut *store(plain)?)?;
     for k in &plan.profiles {
         let who = (k.name.as_str(), k.own.as_ref());
-        let mut project = enter(plain, who, plan.model.as_deref(), &plan.allow, false)?;
+        let mut project = enter(plain, who, plan.with(), &plan.allow, false)?;
         narrow(&mut project, &plan.off, plan.part.as_ref());
         if digest_of(&project) != k.digest {
             return Err(format!("the setup of `{}` is not what it was when it began", k.name));
@@ -165,7 +165,7 @@ pub fn go_on(
     let mut projects = vec![];
     for k in &plan.profiles {
         let who = (k.name.as_str(), k.own.as_ref());
-        let mut project = enter(plain, who, plan.model.as_deref(), &plan.allow, yes)?;
+        let mut project = enter(plain, who, plan.with(), &plan.allow, yes)?;
         narrow(&mut project, &plan.off, plan.part.as_ref());
         if digest_of(&project) != k.digest {
             return Err(format!(

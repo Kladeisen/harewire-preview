@@ -289,6 +289,31 @@ pub fn check(project: &Project, yes: bool, screen: &Screen) -> Result<(), String
     settle(&home, project, &grants.iter().map(|g| allows(g)).collect::<Vec<_>>(), yes, screen)
 }
 
+/// The same where nobody can be asked, such as in a request from the app: what nobody agreed to yet is an error.
+pub fn as_agreed(project: &Project) -> Result<(), String> {
+    let (known, kept) = (agreed(&project.file)?, keeps(project));
+    let not_yet = |lines: Vec<String>| lines.into_iter().filter(|l| !known.contains(l)).collect::<Vec<_>>();
+    let mut open = not_yet(powers(project));
+    let gone = known.iter().filter(|l| l.starts_with(KEEPS) && !kept.contains(l));
+    open.extend(gone.map(|l| format!("does not do this any more: {l}")));
+    if open.is_empty() {
+        // The store can be a program, so it is opened only now.
+        let grants = read_project(&mut *crate::history::store(project)?)?.grants;
+        open = not_yet(grants.iter().map(|g| allows(g)).collect());
+    }
+    if !open.is_empty() {
+        let list: Vec<_> = open.iter().map(|line| format!("  - {}", term::one_line(line))).collect();
+        return Err(format!(
+            "nothing was started. {} is not as you agreed to it on this PC:\n{}\nIf that is right, end the app with Ctrl+C in its \
+             terminal and start it again: it will ask there",
+            safe(&project.file.display().to_string()),
+            list.join("\n")
+        ));
+    }
+    let new = not_yet(kept);
+    if new.is_empty() { Ok(()) } else { add(&home()?, &project.file, &new) }
+}
+
 /// Ask if the config no longer keeps what it kept when a person agreed to it.
 fn still_kept(home: &Path, project: &Project, yes: bool, screen: &Screen) -> Result<(), String> {
     let now = keeps(project);

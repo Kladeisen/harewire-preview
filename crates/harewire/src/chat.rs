@@ -1,6 +1,7 @@
 //! `harewire` on its own: a conversation. Each message is one more request in the same run, so the whole chat
 //! is one log, survives closing the window, and can be taken up again with another model or loop.
 
+use crate::catalogue;
 use crate::copies::Copy;
 use crate::fork::{moved, setup_for};
 use crate::history::{self, asked, find_run, take_back};
@@ -18,12 +19,14 @@ use harewire_core::run::{self, Checked, Outcome, Status};
 use harewire_core::stdio::clip;
 use std::path::PathBuf;
 
-const HELP: &str = "  /model [name]     which model, or switch to another one
+const HELP: &str =
+    "  /model [name]     which model, or switch to another one; /model go/glm-5.4 high also says how hard it thinks
+  /effort [level]   how hard it thinks, or change that; default: as the config says
   /check [command]  run this project's checks, or this command, until they pass
   /diff             the whole copy's plan, or the last request with file changes
   /undo             take those changes back; again for the request before
   /cost             tokens and money so far
-  /runs             earlier work    /resume [number]  go on with it
+  /sessions         earlier work    /resume [number]  go on with it
   /new              start over with an empty conversation
   /exit             leave (the chat is kept)
   Ctrl+C stops the work, not the chat. Pasted lines stay together as one message.";
@@ -46,7 +49,8 @@ enum Then {
     Leave,
 }
 
-fn workspace(project: &Project, events: &[Event]) -> PathBuf {
+/// Where a conversation works.
+pub(crate) fn workspace(project: &Project, events: &[Event]) -> PathBuf {
     latest_request(events)
         .first()
         .and_then(|e| e.data["task"]["workspace"].as_str())
@@ -76,6 +80,22 @@ impl Chat {
         }
         (self.run, self._hold) = (run, hold);
         Ok(())
+    }
+
+    /// Go on with another model or level, or stay as it was if that does not work.
+    fn change(&mut self, how: impl FnOnce(&mut Project) -> Result<(), String>) -> Result<(), String> {
+        let before = self.project.clone();
+        let done = how(&mut self.project).and_then(|()| self.turn_to(self.run.clone(), true));
+        done.map_err(|e| {
+            self.project = before;
+            format!("still on {}: {e}", self.project.model_line())
+        })
+    }
+
+    fn say_other_effort(&self) {
+        if let Some(line) = self.project.other_effort() {
+            println!("  {}", term::safe(&line));
+        }
     }
 
     fn show_where_we_are(&mut self) -> Result<(), String> {
@@ -134,7 +154,11 @@ impl Chat {
             let Some(text) = text else { return Ok(()) };
             let result = match text.strip_prefix('/') {
                 // A path or a regular expression can start with a slash too, but then more follows.
-                Some(command) if !command.contains('/') || command.starts_with("check ") => self.command(command),
+                Some(command)
+                    if !command.contains('/') || ["check ", "model "].iter().any(|c| command.starts_with(c)) =>
+                {
+                    self.command(command)
+                }
                 _ if text.is_empty() => self.go_on().map(|()| Then::Go),
                 _ => self.send(&text, None).map(|()| Then::Go),
             };
@@ -191,26 +215,51 @@ impl Chat {
             ("exit" | "quit" | "q", _) => return Ok(Then::Leave),
             ("new" | "clear", _) => {
                 self.turn_to(None, false)?;
-                println!("  A new conversation. The old one is kept: /runs");
+                println!("  A new conversation. The old one is kept: /sessions");
             }
             ("model", "") => {
-                for name in self.project.names() {
-                    let mark = if self.project.model.as_deref() == Some(name) { ">" } else { " " };
+                let now = self.project.model.as_deref();
+                let own = self.project.names();
+                for name in own.iter().copied().chain(now.filter(|name| !own.contains(name))) {
+                    let mark = if now == Some(name) { ">" } else { " " };
                     println!("  {mark} {name}  {}", self.screen.dim(&self.project.models[name].model));
                 }
+                let more = "All that their providers have: `harewire models` in another window. Pick one: /model go/glm-5.4 high";
+                println!("  {}", self.screen.dim(more));
             }
-            ("model", name) => {
-                let before = self.project.model.clone();
-                self.project.choose(name)?;
-                match self.turn_to(self.run.clone(), true) {
-                    Ok(()) => println!("  Now talking to {}. It knows this conversation.", self.project.model_line()),
-                    Err(e) => {
-                        if let Some(before) = before {
-                            self.project.choose(&before)?;
-                        }
-                        return Err(format!("still on {}: {e}", self.project.model_line()));
-                    }
+            ("model", words) => {
+                // A name in the config can have spaces in it.
+                let (name, level) = match words.rsplit_once(char::is_whitespace) {
+                    Some((name, level)) if !self.project.models.contains_key(words) => (name.trim(), Some(level)),
+                    _ => (words, None),
+                };
+                self.change(|project| {
+                    project.choose(name)?;
+                    level.map_or(Ok(()), |level| project.set_effort(catalogue::typed(level)).map(|_| ()))
+                })?;
+                println!("  Now talking to {}. It knows this conversation.", self.project.model_line());
+                self.say_other_effort();
+            }
+            ("effort", "") => {
+                let used = Some(self.project.effort()).filter(|level| !level.is_empty());
+                let model = self.project.model_line();
+                println!(
+                    "  {model}: {}",
+                    used.map_or("no effort level is set".into(), |level| format!("effort {level}"))
+                );
+                match self.project.effort_levels() {
+                    Some(levels) if levels.is_empty() => println!("  It has no effort levels."),
+                    Some(levels) => println!("  It has: {}", levels.join(", ")),
+                    None => println!("  I do not know which levels it has. Usual are: low, medium, high"),
                 }
+            }
+            ("effort", level) => {
+                self.change(|project| project.set_effort(catalogue::typed(level)).map(|_| ()))?;
+                match self.project.effort() {
+                    level if level.is_empty() => println!("  No effort level is set now."),
+                    level => println!("  Effort {level} from now on."),
+                }
+                self.say_other_effort();
             }
             ("check", command) => {
                 let checks = if command.is_empty() { self.project.checks.clone() } else { vec![command.to_string()] };
@@ -244,7 +293,7 @@ impl Chat {
                 }
                 None => println!("  Nothing was spent yet."),
             },
-            ("runs", _) => history::runs(&self.project, 15, &self.screen)?,
+            ("sessions" | "runs", _) => history::runs(&self.project, 15, &self.screen)?,
             ("resume", which) => {
                 let which = if which.is_empty() { "last" } else { which };
                 let run = find_run(&mut *self.plugins.store, which)?;
@@ -266,6 +315,20 @@ pub fn resume(
     cancel: Cancel,
     frontend: &mut dyn Frontend,
 ) -> Result<Outcome, String> {
+    // A resume keeps the saved budget, even if harewire.toml or the chosen model has changed.
+    let _hold;
+    if let Some(name) = &project.model
+        && project.models[name].price.is_none()
+    {
+        // The core takes this same thread's Windows mutex again when it resumes the request.
+        _hold = RunLock::take(run)?;
+        let saved = plugins.store.events(run)?;
+        if latest_request(&saved).first().is_some_and(|e| e.data["task"]["max_usd"].is_number()) {
+            return Err(format!(
+                "this request has a money budget, but the price of `{name}` is not known. Pick another model"
+            ));
+        }
+    }
     let copy = Copy::of_run(events.first());
     let practice = match copy.as_ref().and_then(|c| c.comparison) {
         Some(n) => plugins
@@ -282,7 +345,7 @@ pub fn resume(
     run::resume_with(plugins, run, cancel, frontend, |task| {
         let checks = task.checks.iter().filter(|_| !practice).map(|c| c.name.clone()).collect::<Vec<_>>();
         let grants = task.grants.iter().filter(|g| !withdrawn.contains(g)).cloned().collect();
-        let mut told = project.tell(&task.workspace, &checks, (!term::someone_is_here()).then_some(&grants));
+        let mut told = project.tell(&task.workspace, &checks, (!project.person).then_some(&grants));
         if let Some(copy) = copy.filter(|_| forked) {
             told += &moved(&copy.of, &copy.folder);
         }

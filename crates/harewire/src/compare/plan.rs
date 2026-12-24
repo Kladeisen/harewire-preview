@@ -3,6 +3,7 @@
 use super::judge::dearest_call;
 use super::run::Comparison;
 use super::{comparisons, lock_name};
+use crate::catalogue::about_thinking;
 use crate::copies::{Source, room_for, size};
 use crate::fence;
 use crate::fork::{cannot_be_rewound, moved, say_left_out};
@@ -39,6 +40,9 @@ pub(super) struct Plan {
     /// For every profile that does not name its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) model: Option<String>,
+    /// The effort level that the person wants, for every profile that says nothing about thinking.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) effort: Option<String>,
     /// Allowed for this comparison, besides what the project allows.
     pub(super) allow: Vec<String>,
     /// MCP servers of the project that no profile gets in this comparison.
@@ -127,6 +131,12 @@ pub(super) struct Limits {
     pub(super) seconds: u64,
 }
 
+impl Plan {
+    pub(super) fn with(&self) -> (Option<&str>, Option<&str>) {
+        (self.model.as_deref(), self.effort.as_deref())
+    }
+}
+
 impl Limits {
     /// Money stays at the agreed total. Practice shares money across comparisons, not tokens.
     pub(super) fn total(self, tries: u32, usd: Option<f64>, practice: bool) -> Result<Self, String> {
@@ -151,6 +161,7 @@ pub struct Ask<'a> {
     pub allow: &'a [String],
     pub usd: Option<f64>,
     pub model: Option<&'a str>,
+    pub effort: Option<&'a str>,
     /// A run and a step to start from.
     pub from: Option<(String, Option<u64>)>,
     pub trust: bool,
@@ -162,17 +173,21 @@ pub struct Ask<'a> {
     pub off: &'a [String],
 }
 
-/// The project as a profile has it in a comparison. Checked and refused here, before anything is spent.
+/// The project as a profile has it in a comparison, with the model and the effort that the person named. Checked and refused
+/// here, before anything is spent.
 pub(crate) fn enter(
     plain: &Project,
     (name, own): (&str, Option<&Own>),
-    model: Option<&str>,
+    (model, effort): (Option<&str>, Option<&str>),
     allow: &[String],
     yes: bool,
 ) -> Result<Project, String> {
     let mut project = plain.clone();
     if let Some(model) = model {
         project.choose(model)?;
+    }
+    if let (Some(level), Some(of)) = (effort, project.model.clone()) {
+        project.wish_effort(level, &of);
     }
     let profile = own.map_or(name, |own| own.on.as_str());
     if profile != PLAIN {
@@ -204,6 +219,9 @@ fn apply(own: &Own, name: &str, project: &mut Project) -> Result<(), String> {
     }
     if !own.extra.is_empty() {
         let model = project.model.clone().ok_or("there is no [models] to change a setting of")?;
+        if about_thinking(&own.extra) {
+            project.wish = None;
+        }
         project.models.get_mut(&model).expect("chosen above").extra.extend(own.extra.clone());
         project.choose(&model)?;
     }
@@ -282,7 +300,7 @@ pub fn start(plain: &Project, ask: &Ask, screen: &Screen) -> Result<bool, String
     let mut projects = vec![];
     let candidates: Vec<_> = names.iter().map(|n| (n.clone(), None)).chain(own).collect();
     for (name, own) in &candidates {
-        projects.push(enter(plain, (name, *own), ask.model, ask.allow, ask.trust)?);
+        projects.push(enter(plain, (name, *own), (ask.model, ask.effort), ask.allow, ask.trust)?);
     }
     let off = servers(plain).into_iter().filter(|s| !allowed_here(s, ask.allow)).chain(ask.off.iter().cloned());
     let off: Vec<_> = off.collect::<BTreeSet<_>>().into_iter().collect();
@@ -319,6 +337,7 @@ pub fn start(plain: &Project, ask: &Ask, screen: &Screen) -> Result<bool, String
         tries: ask.tries,
         at_once: ask.at_once,
         model: ask.model.map(str::to_string),
+        effort: ask.effort.map(str::to_string),
         allow: ask.allow.to_vec(),
         off,
         each,
@@ -361,6 +380,9 @@ pub fn start(plain: &Project, ask: &Ask, screen: &Screen) -> Result<bool, String
     eprintln!("  {} profiles, {} tries each: {}", plan.profiles.len(), plan.tries, names.join(", "));
     eprintln!("  {}", budget_line(&plan, all));
     eprintln!("  {} copies of {}, {} in all.", all, size(whole.bytes), size(whole.bytes * all as u64));
+    for (project, line) in projects.iter().filter_map(|p| Some((p, p.other_effort()?))) {
+        eprintln!("  {}: {}", project.profile, term::safe(&line));
+    }
     say_left_out(&plan.source.left_out(&whole.missing));
     if let Some(cut) = &from_cut {
         cannot_be_rewound(&cut.outside, screen).iter().for_each(|l| eprintln!("  {l}"));

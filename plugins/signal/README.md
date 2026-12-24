@@ -22,7 +22,7 @@ warn retry x1 (42 before, flat), first 43000, last 43000, peak 1 at lines 43000-
 
 **Start at line 42100.** The busiest 50-line stretch (`peak`) contains three of the four new timeouts. Retries stayed at one per thousand lines (`flat`).
 
-[Without Signal](evidence/without.json), Harewire refuses the same call. The log is unchanged and the first run still opens. The demo regenerates both records.
+[Without Signal](evidence/without.json), Harewire refuses the same call. The log is unchanged and the first session still opens. The demo regenerates both records.
 
 ## Add it to your project
 

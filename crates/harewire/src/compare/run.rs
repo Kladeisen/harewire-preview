@@ -35,6 +35,8 @@ pub(super) struct Job {
     pub(super) profile: Candidate,
     pub(super) n: u32,
     pub(super) model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) effort: Option<String>,
     pub(super) off: Vec<String>,
     pub(super) from: Option<From>,
     #[serde(default)]
@@ -66,7 +68,8 @@ pub fn one_try(dir: &Path) -> Result<bool, String> {
         skills::only(&mut plain, with);
     }
     let who = (job.profile.name.as_str(), job.profile.own.as_ref());
-    let mut project = enter(&plain, who, job.model.as_deref(), &job.task.grants, false)?;
+    let with = (job.model.as_deref(), job.effort.as_deref());
+    let mut project = enter(&plain, who, with, &job.task.grants, false)?;
     narrow(&mut project, &job.off, job.part.as_ref());
     if digest_of(&project) != job.profile.digest {
         return Err(format!("the setup of `{}` was changed while the comparison was running", job.profile.name));
@@ -323,6 +326,7 @@ impl Comparison<'_> {
             profile: candidate,
             n,
             model: self.plan.model.clone(),
+            effort: self.plan.effort.clone(),
             off: self.plan.off.clone(),
             from: self.plan.from.clone(),
             part: self.plan.part.clone(),

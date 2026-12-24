@@ -246,6 +246,7 @@ impl Practice<'_> {
                         allow: &allow,
                         usd: left,
                         model: self.plan.model.as_deref(),
+                        effort: self.plan.effort.as_deref(),
                         from: Some((job.run.clone(), from[i])),
                         trust: self.trust,
                         json: false,
@@ -290,9 +291,8 @@ impl Practice<'_> {
     /// know without a word, and then settings that look different are the same.
     fn ignored(&mut self) -> Result<bool, String> {
         let own = Own { on: self.plan.profile.clone(), ..Own::default() };
-        let model = self.plan.model.as_deref();
-        let project = compare::enter(self.plain, (PLAIN, Some(&own)), model, &self.plan.allow, self.trust)?;
-        let off = project.model.as_ref().is_some_and(|m| told_not_to_think(&project.models[m].extra));
+        let project = compare::enter(self.plain, (PLAIN, Some(&own)), self.plan.with(), &self.plan.allow, self.trust)?;
+        let off = project.in_use().is_some_and(|m| told_not_to_think(&m.extra));
         if !off {
             return Ok(false);
         }
@@ -337,8 +337,7 @@ impl Practice<'_> {
             Some(setup) => own = setup.own.clone(),
             None => own.model = Some(name.clone()),
         }
-        let project =
-            compare::enter(self.plain, (&name, Some(&own)), self.plan.model.as_deref(), &self.plan.allow, self.trust)?;
+        let project = compare::enter(self.plain, (&name, Some(&own)), self.plan.with(), &self.plan.allow, self.trust)?;
         Ok((name, project))
     }
 

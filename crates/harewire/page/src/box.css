@@ -1,0 +1,261 @@
+/* The message box floats, and what goes with a message stands on its right. */
+.foot {
+  position: relative;
+  padding-bottom: 14px;
+}
+[data-view="home"] .foot {
+  padding-block: 22px 0;
+}
+.box {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgb(var(--sheet) / calc(var(--glass) + 0.1));
+  backdrop-filter: blur(18px) saturate(1.15);
+  box-shadow: 0 12px 38px rgb(4 10 18 / 0.3);
+}
+.box:focus-within {
+  border-color: color-mix(in srgb, var(--focus) 60%, transparent);
+}
+.box textarea {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  max-height: 200px;
+  padding: 13px 16px 6px;
+  border: 0;
+  background: none;
+  line-height: 1.5;
+  outline: none;
+  resize: none;
+  field-sizing: content;
+}
+.box textarea:read-only {
+  color: var(--soft);
+}
+[data-view="home"] .box textarea {
+  min-height: 74px;
+  font-size: 1.0625rem;
+}
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px 8px;
+}
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  margin-left: auto;
+}
+.pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+}
+.pick:hover {
+  background: var(--hover);
+}
+.pick select,
+button.pick {
+  height: 30px;
+  max-width: 240px;
+  padding: 0 23px 0 8px;
+}
+.pick select {
+  appearance: none;
+  field-sizing: content;
+  min-width: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.pick select option {
+  background: var(--solid);
+  color: var(--ink);
+}
+button.pick > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pick .icon {
+  position: absolute;
+  right: 5px;
+  color: var(--soft);
+  pointer-events: none;
+}
+.pick.missing {
+  color: var(--warm);
+  font-weight: 600;
+}
+.go {
+  display: flex;
+  gap: 6px;
+  margin-left: 4px;
+}
+.go .push {
+  height: 32px;
+  padding: 0 12px 0 9px;
+  border-radius: 99px;
+  font-size: 0.8438rem;
+}
+.go .push:disabled {
+  background: none;
+  color: var(--soft);
+  border-color: var(--line);
+}
+.go [data-only] {
+  justify-content: center;
+  width: 32px;
+  padding: 0;
+}
+.foot > .fine {
+  padding: 7px 4px 0;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  text-align: right;
+}
+.foot > .fine:empty {
+  display: none;
+}
+.foot > .fine.bad {
+  color: var(--bad);
+}
+
+/* ---- words that wait, and a program that is gone ---- */
+.later,
+.lost {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 7px;
+  padding: 7px 12px;
+  border: 1px dashed var(--soft);
+  border-radius: 8px;
+  background: rgb(var(--sheet) / var(--glass));
+  font-size: 0.9062rem;
+}
+.later p {
+  flex: 1;
+  min-width: 0;
+  max-height: 110px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.later small {
+  display: block;
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+.lost {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--bad);
+  background: rgb(var(--sheet));
+}
+
+/* ---- the list of models ---- */
+.chooser {
+  position: absolute;
+  z-index: 6;
+  right: var(--edge);
+  bottom: calc(100% - 40px);
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 100% - 32px);
+  max-height: min(460px, 100vh - 210px);
+  padding: 9px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgb(var(--sheet));
+  box-shadow: 0 14px 44px rgb(4 10 18 / 0.34);
+}
+[data-view="home"] .chooser {
+  top: calc(100% - 6px);
+  bottom: auto;
+  max-height: 300px;
+}
+.chooser .find {
+  margin: 0 9px 5px;
+}
+.chooser .find input {
+  background: var(--fill);
+}
+.options {
+  flex: 1;
+  min-height: 90px;
+  overflow-y: auto;
+  padding: 0 7px 8px;
+  scrollbar-width: thin;
+}
+.options h2 {
+  margin-top: 8px;
+  padding: 6px 8px 0;
+  font: 500 0.875rem/1.4 var(--display);
+}
+.options * + div > h2,
+.options div + h2 {
+  border-top: 1px solid var(--line);
+}
+.options h3 {
+  padding: 6px 8px 2px;
+  color: var(--soft);
+  font-size: 0.75rem;
+}
+.options .key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  padding: 0 8px 5px;
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+.option {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 8px 6px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.option.at {
+  background: var(--hover);
+}
+.option b {
+  min-width: 0;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.option span {
+  flex: none;
+  color: var(--soft);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.option[aria-selected="true"] b {
+  font-weight: 600;
+}
+.option[aria-selected="true"] b::after {
+  content: " ✓";
+}
+.option[aria-disabled] {
+  color: var(--soft);
+  cursor: default;
+}
+.chooser > .fine {
+  padding: 7px 15px 9px;
+  border-top: 1px solid var(--line);
+}
+.chooser > .fine:empty {
+  display: none;
+}

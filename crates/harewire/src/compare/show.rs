@@ -108,7 +108,7 @@ pub(super) fn report(
             })
             .collect();
         if !runs.is_empty() {
-            println!("      {}", screen.dim(&format!("runs: {}", runs.join(", "))));
+            println!("      {}", screen.dim(&format!("sessions: {}", runs.join(", "))));
         }
         r.why.iter().for_each(|w| println!("      {}", screen.dim(&short(w, 200))));
         if r.refused > 0 {
@@ -152,7 +152,7 @@ pub(super) fn report(
     println!(
         "  {}",
         screen.dim(&format!(
-            "{more}harewire apply <run>: bring one result in · harewire compare {n} --forget: remove its copies"
+            "{more}harewire apply <session>: bring one result in · harewire compare {n} --forget: remove its copies"
         ))
     );
     Ok(())

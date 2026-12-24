@@ -1,5 +1,6 @@
 //! `harewire fork` and `harewire --copy`: a run in a copy of the folder, from the start or from a step of an earlier run.
 
+use crate::catalogue::level;
 use crate::chat::once;
 use crate::copies::{Copy, Made, Source, hold, make, remove, room_for, size};
 use crate::history::{check_project, store};
@@ -50,7 +51,7 @@ pub fn setup_for(project: &Project, events: &[Event]) -> Result<(Project, Option
             Ok((project.inside(&copy.folder), Some(hold)))
         }
         Some(copy) => Err(format!(
-            "the copy this run worked in ({}) was removed, so it cannot go on there. Start from one of its steps in a new copy: \
+            "the copy this session worked in ({}) was removed, so it cannot go on there. Start from one of its steps in a new copy: \
              harewire fork {}",
             copy.id, copy.run
         )),
@@ -62,6 +63,12 @@ pub fn worked_with(events: &[Event]) -> (Option<String>, Option<String>) {
     let started = events.iter().rfind(|e| e.kind == "run.started");
     let word = |k: &str| started.and_then(|e| e.data[k].as_str()).map(str::to_string);
     (word("profile"), word("model_name"))
+}
+
+/// The effort level that the person had picked for it, if any.
+pub fn thought_with(events: &[Event]) -> Option<String> {
+    let started = events.iter().rfind(|e| e.kind == "run.started")?;
+    started.data["effort"].as_str().and_then(|word| level(word).ok())
 }
 
 /// What a model has to know when its earlier work happened in another folder.
@@ -81,7 +88,7 @@ pub fn cannot_be_rewound(outside: &[Outside], screen: &Screen) -> Vec<String> {
         return vec![];
     }
     let mut out =
-        vec!["These ran in the earlier run. What they changed outside the folder is not taken back:".to_string()];
+        vec!["These ran in the earlier session. What they changed outside the folder is not taken back:".to_string()];
     let line = |o: &Outside| {
         let about = o.args["command"].as_str().map_or_else(|| o.args.to_string(), str::to_string);
         let when = if o.later { "after this step, so the model does not know" } else { "before this step" };
@@ -120,7 +127,7 @@ pub fn fork(
     let mut all: Vec<Check> = cut.task.checks.clone();
     all.extend(checks.iter().map(|c| check(c)).filter(|c| !cut.task.checks.iter().any(|t| t.name == c.name)));
     let screen = Screen::new();
-    eprintln!("  Run {name} as it was before step {}, in a copy.", cut.step);
+    eprintln!("  Session {name} as it was before step {}, in a copy.", cut.step);
     cannot_be_rewound(&cut.outside, &screen).iter().for_each(|l| eprintln!("  {l}"));
     let goal = words.unwrap_or(&cut.task.goal).to_string();
     work(project, from, Some(cut), &goal, words.is_none(), all)

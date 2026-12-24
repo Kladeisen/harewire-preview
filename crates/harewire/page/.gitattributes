@@ -1,0 +1,2 @@
+# The page is put together byte by byte and then hashed, so its lines end the same way on every PC.
+* text eol=lf

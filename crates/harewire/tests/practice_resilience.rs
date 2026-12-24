@@ -204,7 +204,7 @@ fn runs_that_are_none_get_a_plain_answer_and_nothing_is_spent() {
     let applied = testbed.call(&["practice", "2", "--usd", "2"]);
     assert!(applied.code == 2 && applied.err.contains("brought files in from a copy"), "{}", applied.err);
     let none = testbed.call(&["practice", "99", "--usd", "2"]);
-    assert!(none.code == 2 && none.err.contains("`harewire runs` lists them"), "{}", none.err);
+    assert!(none.code == 2 && none.err.contains("`harewire sessions` lists them"), "{}", none.err);
     let none = testbed.call(&["practice", "--go-on", "7"]);
     assert!(none.code == 2 && none.err.contains("there is no practice 7"), "{}", none.err);
     assert_eq!(seen.lock().unwrap().len(), n);

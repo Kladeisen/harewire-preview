@@ -144,7 +144,7 @@ export function covers(grant, { tool, effect, subject, needs, workspace }) {
   return !needs && start.length > 1 && /[./]$/.test(start) && tool.startsWith(start);
 }
 
-/** What "this run" or "this project" would cover: no more than what the person just looked at makes clear. */
+/** What "this session" or "this project" would cover: no more than what the person just looked at makes clear. */
 export function offer({ tool, effect, subject, file, needs, args }) {
   if (needs && needs !== "internet") return { grants: [], covers: "" };
   const name = grantName(tool, needs);

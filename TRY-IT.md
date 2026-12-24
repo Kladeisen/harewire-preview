@@ -76,7 +76,7 @@ or fix a failed check.
 Copy-Item -LiteralPath "$repo\examples\packing.toml" -Destination .\harewire.toml
 ```
 
-**For either setup**, give one tool permission to write one file for this run.
+**For either setup**, give one tool permission to write one file for this session.
 Omit `--allow $permit` to review the write yourself in an interactive terminal.
 Press `y` once for the expected write or `n` to decline. Decline unrelated commands.
 
@@ -93,9 +93,9 @@ this wrong. Read the diff before you continue. If nothing was written, use
 `& $hw show last` to see what happened. A terminal with redirected input
 cannot answer approval questions.
 
-## Six things to try in order
+## Seven things to try in order
 
-### 1. Undo the last run
+### 1. Undo the last session
 
 ```powershell
 & $hw undo
@@ -202,5 +202,18 @@ The first command prints the note. The second finds nothing, although your Docum
 is there. The third cannot reach the network, and the message says that the fence refused it.
 `--trust` says yes to the config that you just copied. Read a config from somebody else first.
 
-Your temporary folder is in `$work`. Keep it if you want to inspect the runs.
+### 7. Open the window
+
+This one needs a model. After the offline script you can only look at the earlier sessions.
+
+```powershell
+Set-Location -LiteralPath "$work\job"
+& $hw app
+```
+
+A window opens with your sessions on the left. Write `Add a warm hat to pack.txt` and press Enter.
+Read the whole change in the question before you answer, then take it back under **Changed files**.
+Ctrl+C in PowerShell ends the app. The window is new, so [tell me](FEEDBACK.md) where you got stuck.
+
+Your temporary folder is in `$work`. Keep it if you want to inspect the sessions.
 [Send feedback](FEEDBACK.md) or see the [user guide](docs/user-guide.md).

@@ -106,7 +106,7 @@ test('two real runs at once take turns in one folder and finish with separate go
     assert.equal(code,0,text);
     assert.ok(text.includes('Ready for '+['eva','nora'][i]+'@example.test'),text);
   });
-  assert.ok(results.some(({text})=>text.includes('Waiting for another run')),results.map(r=>r.text).join('\n'));
+  assert.ok(results.some(({text})=>text.includes('Waiting for another session')),results.map(r=>r.text).join('\n'));
   const calls = p.events().filter(e=>e.kind==='tool.outcome' && e.data.tool==='shell');
   assert.equal(new Set(calls.map(e=>e.run)).size,2);
   for (const call of calls) assert.equal(call.data.is_error,false,call.data.output);

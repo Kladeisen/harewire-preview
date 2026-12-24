@@ -1,11 +1,11 @@
 use harewire::chat::{Chat, once, one_more, resume};
-use harewire::fork::{fork, in_a_copy, setup_for, worked_with};
+use harewire::fork::{fork, in_a_copy, setup_for, thought_with, worked_with};
 use harewire::history::{self, find_run};
 use harewire::plugins::registry;
 use harewire::project::{FILE, Project, find, load_task_with};
 use harewire::screen::Screen;
 use harewire::setup::{self, build};
-use harewire::{compare, copies, practice, profiles, show, skills, term, trust};
+use harewire::{app, catalogue, compare, copies, practice, profiles, show, skills, term, trust};
 use harewire_core::{
     assembly::open_store,
     contract::Event,
@@ -19,26 +19,28 @@ const USAGE: &str = "harewire: an agent harness made of plugins
 
   harewire                      talk; /help inside shows more
   harewire \"do this\"            do one thing and stop
+  harewire app                  the same in a window, with all sessions of this folder side by side
   harewire init [plan]          set this folder up: go, commandcode or local
   harewire doctor               what is wrong and how to fix it
 
-  harewire runs [--all]         earlier work, the last used first
-  harewire show [run]           what happened, step by step
-  harewire diff [run]           what it changed in files
-  harewire undo [run]           take its file changes back (--unsure: also those that somebody else may have made)
-  harewire chat [run]           go on with a conversation
-  harewire chat <run> \"…\"       say one more thing in it and stop
-  harewire resume [run]         let a run that was cut off go on
+  harewire sessions [--all]     earlier work, the last used first
+  harewire show [session]       what happened, step by step
+  harewire diff [session]       what it changed in files
+  harewire undo [session]       take its file changes back (--unsure: also those that somebody else may have made)
+  harewire chat [session]       go on with a conversation
+  harewire chat <session> \"…\"   say one more thing in it and stop
+  harewire resume [session]     let a session that was cut off go on
   harewire allowed              what runs without asking (--forget <number>)
 
-  harewire fork <run> [\"…\"]     try again from before its last request, or --at <step>, in a copy
+  harewire fork <session> [\"…\"]  try again from before its last request, or --at <step>, in a copy
   harewire --copy \"do this\"     work in a copy; nothing in the project changes
-  harewire apply [run]          bring what a run did in its copy into the project
+  harewire apply [session]      bring what a session did in its copy into the project
   harewire copies               the copies there are (--remove <id> or all)
+  harewire models               the models you can pick, with effort levels and prices (--refresh: get the newest list)
   harewire profiles             other ways to work, from profiles/<name>.toml
   harewire skills [name]        notes on how to do one kind of job, from skills/<name>; also: on, off, remove
   harewire compare \"…\"          the same task with several profiles (--profiles a,b); only checks say who won
-  harewire practice <run> …     a job went wrong: find out on copies what would have helped, and keep that
+  harewire practice <session> …  a job went wrong: find out on copies what would have helped, and keep that
   harewire practice             what was practised; --go-on [number] finishes one, --forget <number> removes its copies
   harewire compare [number]     earlier comparisons; --go-on finishes one, --forget removes its copies
 
@@ -46,10 +48,11 @@ const USAGE: &str = "harewire: an agent harness made of plugins
   harewire plugins              the plugins in this config, or all built-in ones
   harewire key <NAME>           store a key for this Windows user (--forget)
 
-A run is its number from `harewire runs`, which never changes, or the start of its id, or `last`:
+A session is its number from `harewire sessions`, which never changes, or the start of its id, or `last`:
 the one where something last happened, the tries of comparisons aside. That is also the one meant if you name none.
 
-  --model <name>     another model from the config, for this time
+  --model <name>     another model, for this time: one from the config, or go/glm-5.4 as `harewire models` lists it
+  --effort <level>   how hard it thinks, for this time: a level that `harewire models` shows, or default
   --allow <grant>    let this run without asking, e.g. \"file.*\" or \"shell = cargo test\" (can be repeated)
   --check <command>  must succeed before the work counts as done (can be repeated)
   --profile <name>   with this profile instead of the plain setup
@@ -57,19 +60,22 @@ the one where something last happened, the tries of comparisons aside. That is a
   --trust            I know this folder's harewire.toml and agree to what it does, now and later
 
 For compare: --tries <n> of each profile (3), --usd <most> for all of it, --at-once <n> (3), --json,
-and --from <run> [--at <step>] to start from the middle of an earlier run. Later: compare <number>
+and --from <session> [--at <step>] to start from the middle of an earlier session. Later: compare <number>
 --go-on, with more --tries or another --usd if you like.
 
 For practice: --usd <most> for all of it, --tries, --at-once, --check, --scripts (proposals may bring Python scripts, which
 run in the copies), --teach (write notes also if a setting is enough), --improver <model or setting>, --from-step (try from
 the step where it went wrong, not from the start), --json.
 
+For app: --no-window (only print the address), --port <n> (instead of a free one). --profile, --model, --allow and --check then
+hold for every new request in it.
+
 Exit code: 0 done, 1 it ran and did not finish, 2 it never started.";
 
 /// The words that are commands. A request that starts with one of them needs quotes.
 const COMMANDS: &[&str] = &[
-    "init", "doctor", "runs", "show", "trace", "diff", "undo", "chat", "resume", "allowed", "run", "plugins", "key",
-    "help", "fork", "apply", "copies", "profiles", "compare", "try", "skills", "practice",
+    "init", "doctor", "app", "sessions", "runs", "show", "trace", "diff", "undo", "chat", "resume", "allowed", "run",
+    "plugins", "key", "help", "fork", "apply", "copies", "profiles", "compare", "try", "skills", "practice", "models",
 ];
 
 fn main() -> ExitCode {
@@ -86,6 +92,8 @@ fn main() -> ExitCode {
 struct Options {
     config: Option<PathBuf>,
     model: Option<String>,
+    effort: Option<String>,
+    refresh: bool,
     allow: Vec<String>,
     checks: Vec<String>,
     trust: bool,
@@ -107,6 +115,8 @@ struct Options {
     scripts: bool,
     from_step: bool,
     improver: Option<String>,
+    no_window: bool,
+    port: Option<u16>,
     /// A model is going to work, so what it does not get has to be said.
     works: bool,
 }
@@ -126,11 +136,15 @@ impl Options {
     }
 
     fn project(&self) -> Result<Project, String> {
-        self.project_as((None, None))
+        self.project_as(&[])
     }
 
-    /// With the profile and the model of an earlier run, unless the command line names others.
-    fn project_as(&self, (profile, model): (Option<String>, Option<String>)) -> Result<Project, String> {
+    /// With the profile, the model and the effort of an earlier session, unless the command line names others.
+    fn project_as(&self, events: &[Event]) -> Result<Project, String> {
+        let (profile, model) = worked_with(events);
+        // As with the model: a profile that is named now is tried as it is.
+        let level = thought_with(events).zip(model.clone());
+        let level = level.filter(|_| self.effort.is_none() && self.profile.is_none());
         let mut project = self.plain()?;
         // A profile that is named now brings its own model, or it would be tried with the one of another profile.
         let kept = model.filter(|_| self.model.is_none() && self.profile.is_none());
@@ -148,6 +162,17 @@ impl Options {
             (None, Some(model)) => project.choose(&model)?,
             (None, None) => {}
         }
+        if let Some(level) = &self.effort {
+            project.set_effort(catalogue::typed(level))?;
+        } else if let Some((level, of)) = level {
+            project.wish_effort(&level, &of);
+            if self.works && project.other_effort().is_none() {
+                eprintln!("  With the effort {level}, as before. --effort picks another.");
+            }
+        }
+        if let Some(line) = project.other_effort().filter(|_| self.works) {
+            eprintln!("  {}", term::safe(&line));
+        }
         project.allow.extend(self.allow.clone());
         project.checks.extend(self.checks.clone());
         Ok(project)
@@ -160,7 +185,8 @@ fn out_of_place(o: &Options, words: &[&str]) -> Option<String> {
     let command = if COMMANDS.contains(&first) { first } else { "" };
     if command == "resume" && (!o.allow.is_empty() || !o.checks.is_empty()) {
         return Some(
-            "resume keeps the saved grants and checks. For --allow or --check use `harewire chat <run> \"…\"`".into(),
+            "resume keeps the saved grants and checks. For --allow or --check use `harewire chat <session> \"…\"`"
+                .into(),
         );
     }
     let flags = [
@@ -178,7 +204,16 @@ fn out_of_place(o: &Options, words: &[&str]) -> Option<String> {
         (o.scripts, "--scripts", &["practice"]),
         (o.from_step, "--from-step", &["practice"]),
         (o.improver.is_some(), "--improver", &["practice"]),
-        (o.profile.is_some(), "--profile", &["", "chat", "fork", "resume", "run", "plugins"]),
+        (o.no_window, "--no-window", &["app"]),
+        (o.port.is_some(), "--port", &["app"]),
+        (o.profile.is_some(), "--profile", &["", "app", "chat", "fork", "resume", "run", "plugins"]),
+        (o.refresh, "--refresh", &["models"]),
+        // Practice says itself why not.
+        (
+            o.effort.is_some(),
+            "--effort",
+            &["", "app", "chat", "fork", "resume", "run", "plugins", "models", "compare", "practice"],
+        ),
     ];
     let wrong = flags.into_iter().find(|(given, _, known)| *given && !known.contains(&command))?;
     let what = if command.is_empty() { "a request".into() } else { format!("`harewire {command}`") };
@@ -193,7 +228,9 @@ fn cli() -> Result<ExitCode, String> {
         let mut value = |what: &str| args.next().ok_or(format!("{a} needs {what}"));
         match a.as_str() {
             "--config" => o.config = Some(value("a file")?.into()),
-            "--model" => o.model = Some(value("a name from [models]")?),
+            "--model" => o.model = Some(value("a name that `harewire models` shows")?),
+            "--effort" => o.effort = Some(value("a level, such as high")?),
+            "--refresh" => o.refresh = true,
             "--allow" => o.allow.push(value("a grant, such as \"file.*\"")?),
             "--check" => o.checks.push(value("a command")?),
             "--trust" => o.trust = true,
@@ -208,13 +245,15 @@ fn cli() -> Result<ExitCode, String> {
             "--tries" => o.tries = Some(number("--tries", &value("a number")?, 1.0, 50.0)? as u32),
             "--at-once" => o.at_once = Some(number("--at-once", &value("a number")?, 1.0, 16.0)? as usize),
             "--usd" => o.usd = Some(number("--usd", &value("an amount in US dollars")?, 0.0, 1e6)?),
-            "--from" => o.from = Some(value("a run")?),
+            "--from" => o.from = Some(value("a session")?),
             "--go-on" => o.go_on = true,
             "--teach" => o.teach = true,
             "--scripts" => o.scripts = true,
             "--from-step" => o.from_step = true,
             "--improver" => o.improver = Some(value("a model from [models], or a setting such as thinking")?),
             "--json" => o.json = true,
+            "--no-window" => o.no_window = true,
+            "--port" => o.port = Some(number("--port", &value("a number")?, 1.0, 65535.0)? as u16),
             "-h" | "--help" => {
                 println!("{USAGE}");
                 return Ok(ExitCode::SUCCESS);
@@ -236,46 +275,55 @@ fn cli() -> Result<ExitCode, String> {
         return Err(why);
     }
     let first = words.first().copied().unwrap_or("chat");
-    o.works = !COMMANDS.contains(&first) || ["chat", "fork", "resume", "run", "compare", "practice"].contains(&first);
+    o.works =
+        !COMMANDS.contains(&first) || ["app", "chat", "fork", "resume", "run", "compare", "practice"].contains(&first);
     let done = |ok: bool| Ok(if ok { ExitCode::SUCCESS } else { ExitCode::FAILURE });
     let ended = |o: Outcome| Ok(if o.status == Status::Done { ExitCode::SUCCESS } else { ExitCode::FAILURE });
-    // The run a command is about, the last one if none is named.
+    // The session a command is about, the last one if none is named.
     let pick =
         |project: &Project, which: Option<&&str>| find_run(&mut *history::store(project)?, which.unwrap_or(&"last"));
 
     match words[..] {
         [] if o.copy => Err("say what to do in the copy: harewire --copy \"do this\"".into()),
         [] | ["chat"] | ["chat", _] => {
-            let mut project = o.project()?;
+            let mut project = if words.is_empty() { o.project()? } else { o.plain()? };
             if words.get(1).is_some_and(|w| w.contains(char::is_whitespace)) {
                 return Err(
-                    "say in which conversation: harewire chat last \"…\", or its number from `harewire runs`".into()
+                    "say in which conversation: harewire chat last \"…\", or its number from `harewire sessions`"
+                        .into(),
                 );
             }
             if !term::someone_is_here() {
                 return Err("a chat needs a terminal. For one request: harewire \"do this\", and to go on with it: \
-                     harewire chat <run> \"and this\""
+                     harewire chat <session> \"and this\""
                     .into());
             }
             let run = if words.is_empty() { None } else { Some(pick(&project, words.get(1))?) };
             if let Some(run) = &run {
-                project = o.project_as(worked_with(&history::store(&project)?.events(run)?))?;
+                project = o.project_as(&history::store(&project)?.events(run)?)?;
             }
             Chat::open(project, run)?.talk()?;
+            done(true)
+        }
+        ["app"] => {
+            let project = o.project()?;
+            let effort = o.effort.as_deref().map(catalogue::typed).map(str::to_string);
+            let said = app::Said { profile: o.profile, model: o.model, effort, allow: o.allow, checks: o.checks };
+            app::run(project, said, o.port.unwrap_or(0), !o.no_window)?;
             done(true)
         }
         ["chat", which, text] => {
             let project = o.plain()?;
             let run = pick(&project, Some(&which))?;
             let events = history::store(&project)?.events(&run)?;
-            let project = o.project_as(worked_with(&events))?;
+            let project = o.project_as(&events)?;
             ended(one_more(&project, &run, text, &o.checks)?)
         }
         ["fork", which] | ["fork", which, _] => {
             let project = o.plain()?;
             let run = pick(&project, Some(&which))?;
             let events = history::store(&project)?.events(&run)?;
-            let project = o.project_as(worked_with(&events))?;
+            let project = o.project_as(&events)?;
             ended(fork(&project, &o.checks, (&run, which), o.at, words.get(2).copied())?)
         }
         ["apply"] | ["apply", _] => {
@@ -299,11 +347,30 @@ fn cli() -> Result<ExitCode, String> {
             }
             done(true)
         }
+        ["models"] => {
+            let mut fine = true;
+            // Before the config is read: it may name a model that only the new list has.
+            if o.refresh {
+                match catalogue::refresh() {
+                    Ok(true) => eprintln!("  The list of models was brought up to date."),
+                    Ok(false) if catalogue::offline() => {
+                        eprintln!("  Nothing was fetched, because HAREWIRE_OFFLINE is set.")
+                    }
+                    Ok(false) => eprintln!("  The list of models is up to date."),
+                    Err(e) => {
+                        fine = false;
+                        eprintln!("  The list of models stays as it is: {}", term::safe(&e));
+                    }
+                }
+            }
+            catalogue::show(&o.project()?, &Screen::new());
+            done(fine)
+        }
         ["profiles"] => done(profiles::show(&o.plain()?, &Screen::new())),
         ["skills", ref rest @ ..] => done(skills::command(&o.plain()?, rest, o.trust, &Screen::new())?),
         ["try", folder] => done(compare::one_try(folder.as_ref())?),
         ["compare", ..] if o.at.is_some() && o.from.is_none() => {
-            Err("--at says at which step of which run to begin, so it needs --from <run>".into())
+            Err("--at says at which step of which session to begin, so it needs --from <session>".into())
         }
         ["compare"] if o.from.is_none() => {
             let new = !o.profiles.is_empty() || !o.checks.is_empty() || o.tries.is_some() || o.usd.is_some();
@@ -313,7 +380,12 @@ fn cli() -> Result<ExitCode, String> {
             compare::list(&o.plain()?, o.json, &Screen::new()).and_then(|()| done(true))
         }
         ["compare", n] if n.parse::<u64>().is_ok() && o.profiles.is_empty() && o.from.is_none() => {
-            if !o.checks.is_empty() || !o.allow.is_empty() || o.model.is_some() || o.at_once.is_some() {
+            if !o.checks.is_empty()
+                || !o.allow.is_empty()
+                || o.model.is_some()
+                || o.effort.is_some()
+                || o.at_once.is_some()
+            {
                 return Err(
                     "a comparison keeps the checks, the model and what was allowed when it began. Start a new one for others"
                         .into(),
@@ -338,6 +410,8 @@ fn cli() -> Result<ExitCode, String> {
                 Some(which) => Some((pick(&project, Some(&which.as_str()))?, o.at)),
                 None => None,
             };
+            let effort = o.effort.as_deref().map(catalogue::typed).filter(|word| !word.is_empty());
+            let effort = effort.map(catalogue::level).transpose()?;
             let ask = compare::Ask {
                 goal: words.get(1).copied(),
                 profiles: &o.profiles,
@@ -347,6 +421,7 @@ fn cli() -> Result<ExitCode, String> {
                 allow: &o.allow,
                 usd: o.usd,
                 model: o.model.as_deref(),
+                effort: effort.as_deref(),
                 from,
                 trust: o.trust,
                 json: o.json,
@@ -380,8 +455,8 @@ fn cli() -> Result<ExitCode, String> {
                 (!o.checks.is_empty(), "--check"),
                 (!o.allow.is_empty(), "--allow"),
             ];
-            if o.model.is_some() {
-                return Err("practice works with the model that the runs had. For another one, do the job with it first: harewire --model … \"…\"".into());
+            if o.model.is_some() || o.effort.is_some() {
+                return Err("practice works with the model and the effort that the sessions had. For others, do the job with them first: harewire --model … --effort … \"…\"".into());
             }
             if let Some((_, flag)) = fixed.iter().find(|(given, _)| *given && o.go_on) {
                 return Err(format!(
@@ -419,7 +494,7 @@ fn cli() -> Result<ExitCode, String> {
             done(gone)
         }
         ["key", name] => setup::store_key(name).and_then(|()| done(true)),
-        ["runs"] => {
+        ["sessions" | "runs"] => {
             history::runs(&o.project()?, if o.all { usize::MAX } else { 20 }, &Screen::new()).and_then(|()| done(true))
         }
         ["diff"] | ["diff", _] => {
@@ -453,7 +528,7 @@ fn cli() -> Result<ExitCode, String> {
             let project = o.plain()?;
             let run = pick(&project, words.get(1))?;
             let events = history::store(&project)?.events(&run)?;
-            let (project, _hold) = setup_for(&o.project_as(worked_with(&events))?, &events)?;
+            let (project, _hold) = setup_for(&o.project_as(&events)?, &events)?;
             Screen::new().remind_of_stop(&events);
             ended(once(&project, |plugins, cancel, frontend| {
                 resume(&project, &events, plugins, &run, cancel, frontend)
@@ -464,7 +539,7 @@ fn cli() -> Result<ExitCode, String> {
             let mut store = open_store(&project.config, &registry()).map_err(|p| p.join("; "))?;
             let id = find_run(&mut *store, words.get(1).unwrap_or(&"last"))?;
             let events = run::trace(&mut *store, &id)?;
-            println!("run {id}");
+            println!("session {id}");
             let shown: Vec<_> = events.iter().filter_map(|e| show::line(e, events[0].ts)).collect();
             println!("{}", shown.join("\n"));
             if shown.len() < events.len() {
@@ -493,10 +568,17 @@ fn cli() -> Result<ExitCode, String> {
             println!("{USAGE}");
             done(true)
         }
-        [first] | [first, _] if let Some(meant) = COMMANDS.iter().find(|c| one_slip(first, c)) => Err(format!(
-            "there is no command `{first}`. Did you mean `harewire {}`? If it is a request, put it in quotes",
-            [&[*meant], &words[1..]].concat().join(" ")
-        )),
+        [first] | [first, _]
+            if !COMMANDS.contains(&first)
+                && let Some(meant) = COMMANDS.iter().find(|c| one_slip(first, c)) =>
+        {
+            // The old name still works, but nobody should learn it now.
+            let meant = if *meant == "runs" { "sessions" } else { meant };
+            Err(format!(
+                "there is no command `{first}`. Did you mean `harewire {}`? If it is a request, put it in quotes",
+                [&[meant], &words[1..]].concat().join(" ")
+            ))
+        }
         // One word that is not a command is more often a typing mistake than a request worth paying for.
         [word] if !word.contains(char::is_whitespace) && !COMMANDS.contains(&word) => Err(format!(
             "there is no command `{word}`. `harewire --help` shows what there is. If you mean it as a request, say a little more"
@@ -550,7 +632,7 @@ fn traced(
             println!("{line}");
         }
     })?;
-    println!("run {}", outcome.run);
+    println!("session {}", outcome.run);
     if matches!(outcome.status, Status::Cancelled | Status::Failed) {
         let with = config.as_ref().map_or(String::new(), |c| format!(" --config {}", c.display()));
         println!("continue it with: harewire resume {}{with}", outcome.run);
@@ -564,9 +646,15 @@ mod tests {
 
     #[test]
     fn a_slip_of_the_finger_is_told_from_another_word() {
-        for (typed, word) in
-            [("shwo", "show"), ("docter", "doctor"), ("rnus", "runs"), ("undoo", "undo"), ("dif", "diff")]
-        {
+        for (typed, word) in [
+            ("shwo", "show"),
+            ("docter", "doctor"),
+            ("rnus", "runs"),
+            ("sesions", "sessions"),
+            ("session", "sessions"),
+            ("undoo", "undo"),
+            ("dif", "diff"),
+        ] {
             assert!(one_slip(typed, word), "{typed}");
         }
         for (typed, word) in

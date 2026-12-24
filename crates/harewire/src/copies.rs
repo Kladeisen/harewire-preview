@@ -371,7 +371,9 @@ pub fn list(project: Option<&Project>, screen: &Screen) -> Result<(), String> {
             continue;
         };
         let place = match project.filter(|p| ours(copy, p)) {
-            Some(_) => numbers.iter().position(|r| *r == c.run).map_or("run ?".into(), |n| format!("run {}", n + 1)),
+            Some(_) => {
+                numbers.iter().position(|r| *r == c.run).map_or("session ?".into(), |n| format!("session {}", n + 1))
+            }
             None => format!("of {}", c.project.parent().unwrap_or(&c.project).display()),
         };
         let state = match c.busy() {
@@ -413,14 +415,14 @@ pub fn clean(which: &str, project: Option<&Project>) -> Result<String, String> {
         return Err(format!("there is no copy `{which}`. `harewire copies` lists them"));
     }
     if let Some((_, Some(copy))) = chosen.iter().find(|(_, c)| c.as_ref().is_some_and(Copy::busy)) {
-        return Err(format!("nothing was removed: a run is at work in {} right now", copy.id));
+        return Err(format!("nothing was removed: a session is at work in {} right now", copy.id));
     }
     let bytes: u64 = chosen.iter().map(|(dir, _)| weigh(dir).0).sum();
     for (dir, _) in &chosen {
         remove(dir)?;
     }
     Ok(format!(
-        "Removed {}, {}. What the runs in them did is still in `harewire runs`.",
+        "Removed {}, {}. What the sessions in them did is still in `harewire sessions`.",
         count(chosen.len(), "copy"),
         size(bytes)
     ))
@@ -496,10 +498,10 @@ pub fn apply(project: &Project, run: &str, name: &str, screen: &Screen) -> Resul
     let mut store = store(project)?;
     let events = store.events(run)?;
     let copy = Copy::of_run(events.first())
-        .ok_or_else(|| format!("run {name} worked in the project itself, so there is nothing to apply"))?;
+        .ok_or_else(|| format!("session {name} worked in the project itself, so there is nothing to apply"))?;
     if events.first().is_some_and(|e| e.data["practice"].is_object()) {
         return Err(format!(
-            "run {name} wrote notes for practice, and `harewire skills` is where to find them. There is nothing to apply"
+            "session {name} wrote notes for practice, and `harewire skills` is where to find them. There is nothing to apply"
         ));
     }
     // A project folder that was itself copied brings the log along. The files would land in the first one.
@@ -512,11 +514,11 @@ pub fn apply(project: &Project, run: &str, name: &str, screen: &Screen) -> Resul
     }
     let (_lock, _hold) = (RunLock::take(run)?, hold(&copy.id)?);
     if !copy.folder.is_dir() {
-        return Err(format!("the copy that run {name} worked in was removed, so there is nothing left to apply"));
+        return Err(format!("the copy that session {name} worked in was removed, so there is nothing left to apply"));
     }
     if at_work_in(&mut *store, &copy.of) {
         return Err(
-            "nothing was applied: a run is at work in the project right now, and the two would get mixed up".into()
+            "nothing was applied: a session is at work in the project right now, and the two would get mixed up".into(),
         );
     }
     // A second one would bring the rest, and one `undo` would then take back only that.
@@ -540,12 +542,12 @@ pub fn apply(project: &Project, run: &str, name: &str, screen: &Screen) -> Resul
         println!("  {}", describe(c));
     }
     println!("{}", screen.dim(&format!("into {}", copy.of.display())));
-    let goal = format!("apply what run {name} did: {}", first_words(&asked(&events), 80));
+    let goal = format!("apply what session {name} did: {}", first_words(&asked(&events), 80));
     let (id, ts) = (new_id(), now_ms());
     let _taking = RunLock::take(&id)?;
     let task = Task { goal, workspace: copy.of.clone(), max_steps: 1, max_seconds: 1, ..Default::default() };
     let files = plan.iter().filter(|c| !c.path.ends_with('/')).count();
-    let text = format!("Applied {} from the copy of run {name}.", count(files, "file"));
+    let text = format!("Applied {} from the copy of session {name}.", count(files, "file"));
     let mut log = |kind: &str, data: Value| store.append(&id, ts, kind, &data);
     // Written down first. If harewire is killed in the middle, `undo` knows what to do: it passes over files that are
     // already as they were.

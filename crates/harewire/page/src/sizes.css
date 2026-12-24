@@ -1,0 +1,209 @@
+/* Wide, narrow and low windows, big letters, and people who set their system in another way. */
+
+/* Room for the panel beside the column */
+@media (min-width: 1240px) {
+  .main:has(.files:not([hidden])) .sheet {
+    margin-right: 470px;
+  }
+  .main:has(.files:not([hidden])) .tools {
+    right: 484px;
+  }
+  .main:has(.look:not([hidden])) .sheet {
+    margin-right: 380px;
+  }
+  .main:has(.look:not([hidden])) .tools {
+    right: 394px;
+  }
+}
+
+/* The list of sessions becomes a drawer. */
+@media (max-width: 859px) {
+  #app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    position: fixed;
+    z-index: 9;
+    inset: 0 auto 0 0;
+    width: min(300px, 86vw);
+    background: rgb(var(--side));
+    box-shadow: 0 0 50px rgb(4 10 18 / 0.4);
+    visibility: hidden;
+    transform: translateX(-102%);
+    transition:
+      transform 0.16s,
+      visibility 0.16s;
+  }
+  .side.open {
+    visibility: visible;
+    transform: none;
+  }
+  .only-small {
+    display: inline-flex;
+  }
+  .sheet {
+    background: rgb(var(--veil) / var(--deep));
+  }
+  .top {
+    padding: 9px 118px 7px 116px;
+  }
+  .how {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .how span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tools {
+    left: 10px;
+    right: 10px;
+    pointer-events: none;
+  }
+  .tools > * {
+    pointer-events: auto;
+  }
+  .tools .only-small {
+    margin-right: auto;
+  }
+  .tool {
+    padding: 0 8px;
+  }
+  .tool.words span:not(.n) {
+    display: none;
+  }
+  .foot,
+  .hello,
+  .ideas {
+    padding-inline: 16px;
+  }
+  [data-view="home"] .sheet {
+    padding: 54px 0 14px;
+  }
+  .you p {
+    max-width: 92%;
+  }
+  .under {
+    flex-wrap: nowrap;
+    align-items: flex-end;
+  }
+  .picks {
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .pick select,
+  button.pick {
+    max-width: 60vw;
+    padding: 0 19px 0 5px;
+  }
+  .pick .icon {
+    right: 2px;
+  }
+  .chooser {
+    right: 16px;
+  }
+  .strip {
+    justify-content: flex-start;
+    padding: 2px 6px;
+  }
+  .strip .off {
+    display: none;
+  }
+  .strip button {
+    gap: 5px;
+    padding: 0 6px;
+  }
+}
+@media (max-width: 519px) {
+  .ask {
+    padding: 11px 12px 8px;
+  }
+  .answers > button {
+    grid-template-columns: 1fr auto;
+    row-gap: 0;
+  }
+  .answers span {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .act summary {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .act summary b + i {
+    max-width: 100%;
+  }
+  .lines p {
+    grid-template-columns: 2.4em 1.3em auto;
+  }
+  .lines.whole p {
+    grid-template-columns: 2.4em 1.3em minmax(0, 1fr);
+  }
+  .shows > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .line {
+    flex-wrap: wrap;
+  }
+}
+/* Low windows, and 200% zoom on a normal one */
+@media (max-height: 560px) {
+  .hello h2 {
+    font-size: 1.6rem;
+  }
+  [data-view="home"] .box textarea {
+    min-height: 47px;
+  }
+  .talk {
+    padding-bottom: 10px;
+  }
+  .foot {
+    padding-bottom: 8px;
+  }
+  .box textarea {
+    max-height: 90px;
+  }
+  .exact pre,
+  .lines {
+    max-height: 190px;
+  }
+  .chooser {
+    max-height: calc(100vh - 130px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (forced-colors: active) {
+  #scene {
+    display: none;
+  }
+  .gauge i,
+  .meter i,
+  .on .lampling,
+  .writes > :last-child::after {
+    background: CanvasText !important;
+    forced-color-adjust: none;
+  }
+  .row[aria-current],
+  .option.at,
+  .option[aria-selected="true"],
+  .seg label:has(:checked),
+  .places label:has(:checked) {
+    outline: 2px solid Highlight;
+  }
+  .in b::after {
+    content: "";
+  }
+  mark {
+    outline: 1px solid CanvasText;
+  }
+}

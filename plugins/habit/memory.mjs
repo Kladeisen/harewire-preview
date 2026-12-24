@@ -41,7 +41,7 @@ export function history(run, file, conclude) {
     for (const h of memory.habits) {
       if (!h.replay || h.doubt || revoked.has(h.replay.id) || result(h.replay) !== "drop") continue;
       h.doubt = true;
-      const why = h.replay.id === run ? "the check failed" : "the run failed";
+      const why = h.replay.id === run ? "the check failed" : "the session failed";
       news.push(`${why} after I did "${h.text[0]}", so the model does the next one, too`);
     }
     if (removed || news.length || wait.length !== memory.pending.length) memory.change(() => {

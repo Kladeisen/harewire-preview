@@ -391,7 +391,7 @@ fn list(project: &Project, screen: &Screen) -> Result<bool, String> {
     let hint = match names.is_empty() {
         true => {
             "No skills yet. A skill is a folder such as skills/invoices with a SKILL.md in it: how to do one kind of job here.\n\
-             Write one yourself, or let harewire find out what helps after a job went wrong: harewire practice <run>"
+             Write one yourself, or let harewire find out what helps after a job went wrong: harewire practice <session>"
         }
         false => "harewire skills <name>: read it · harewire skills on <name> · off <name> · remove <name>",
     };

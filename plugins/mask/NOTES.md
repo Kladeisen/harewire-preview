@@ -7,7 +7,7 @@ smallest change that would do. The line numbers are those of this clone. The fir
 
 A name that somebody types in the request goes to the provider if it is on no list. Mask sees before the first request that something looks
 like a name, but it can only write a `note`. The request leaves a few milliseconds later, before anybody has read it. The right moment is a
-question: "Ingrid Solheim is on no list. Hide it in this run? y hide it, n send it". Only Harewire can put it, because a loop has no
+question: "Ingrid Solheim is on no list. Hide it in this session? y hide it, n send it". Only Harewire can put it, because a loop has no
 access to the keyboard.
 
 Until then Mask does three things: it looks for the name in the files that the request mentions, says before the request goes out what it could

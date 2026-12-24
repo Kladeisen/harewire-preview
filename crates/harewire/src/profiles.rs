@@ -5,6 +5,7 @@
 //! is refused, also when it comes in sideways: through the store that remembers what was allowed, the tool that runs
 //! the checks, a name that something is already allowed for, or a price that makes the budget count wrong.
 
+use crate::catalogue;
 use crate::project::{FILE, Project, bare_slot, mcp_slot};
 use crate::screen::Screen;
 use crate::skills;
@@ -30,7 +31,7 @@ const CHECKER: &str = "shell";
 pub struct Profile {
     /// One line: what this is for.
     why: String,
-    /// Another of the config's models.
+    /// Another of the config's models, or `go/glm-5.4`: another model at the provider of one of them.
     model: Option<String>,
     /// Sent with every request to the model, on top of the model's own `extra`.
     #[serde(default)]
@@ -222,7 +223,10 @@ impl Profile {
                 None => project.config.tool.push(slot),
             }
         }
-        let model = model.map(str::to_string).or(self.model).or(project.model.clone());
+        let named = model.map(str::to_string).or(self.model);
+        // Without another model in the profile, the one that is not there is still missing.
+        let gone = project.gone.take().filter(|_| named.is_none());
+        let model = named.or(project.model.clone());
         if let Some(slot) = self.r#loop {
             project.config.r#loop = slot;
             project.model = None;
@@ -232,9 +236,18 @@ impl Profile {
         }
         if !self.extra.is_empty() {
             let model = model.ok_or_else(|| wrong(format!("it has `extra`, but {FILE} has no [models]")))?;
-            project.models.get_mut(&model).expect("chosen above").extra.extend(self.extra);
+            // What a profile says about thinking is a part of it. Who wants something else says so after this.
+            if catalogue::about_thinking(&self.extra) {
+                project.wish = None;
+            }
+            // `go/x` can be the model that [models.go] has itself.
+            let model = project.model.clone().unwrap_or(model);
+            if let Some(m) = project.models.get_mut(&model) {
+                m.extra.extend(self.extra);
+            }
             project.choose(&model)?;
         }
+        project.gone = gone;
         skills::bring(project, &self.skills).map_err(&wrong)?;
         project.more = self.instructions.map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
         project.profile = name.into();
@@ -335,6 +348,10 @@ pub fn about(project: &Project) -> Map<String, Value> {
     }
     if project.fence.is_some() {
         about["fence"] = true.into();
+    }
+    // Only what a person said. What the config sets is in the digest, and can change in the config.
+    if let Some(level) = &project.level {
+        about["effort"] = json!(level);
     }
     about.as_object().cloned().unwrap_or_default()
 }

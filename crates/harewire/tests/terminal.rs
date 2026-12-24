@@ -106,11 +106,11 @@ fn the_key_for_everyday_does_not_open_the_fence() {
     assert!(asked.contains("echo second") && !asked.contains("? shell  in the fence"), "{asked}");
     assert!(c.sees("> ").contains("can only be answered for now"));
     thread::sleep(Duration::from_millis(150));
-    c.keys("yyrpf y");
+    c.keys("yysrpf y");
     thread::sleep(Duration::from_millis(700));
     assert!(!testbed.dir.join("3.txt").exists(), "one of the everyday keys opened it");
     c.keys("o");
-    let asked = c.sees("open it, once   n no   r this run");
+    let asked = c.sees("open it, once   n no   s this session");
     assert!(asked.contains("the INTERNET") && testbed.dir.join("3.txt").exists(), "{asked}");
     c.prompt();
     c.keys("y");
@@ -227,12 +227,83 @@ fn a_question_shows_what_will_run_and_takes_only_an_answer_given_after_it() {
     let shown = c.sees("this project");
     assert!(shown.contains("- old") && shown.contains("+ new"), "{shown}");
     c.sees("> ");
-    c.keys("r");
+    c.keys("s");
     c.sees("Done with it.");
     c.prompt();
     c.keys("/undo\r");
     c.sees("a.txt (as it was)");
     assert_eq!(std::fs::read_to_string(testbed.dir.join("a.txt")).unwrap(), "old\n");
+    c.prompt();
+    c.keys("/exit\r");
+    assert_eq!(c.ends(), 0);
+}
+
+#[test]
+fn a_file_approval_for_the_session_still_checks_the_first_write() {
+    let write = |path: &str| answer("", &[("file_write", json!({"path":path, "content":"new"}))]);
+    let (testbed, seen) =
+        testbed(vec![answer("", &[read("a.txt")]), write("a.txt"), write("b.txt"), answer("All done.", &[])]);
+    let a = testbed.dir.join("a.txt");
+    std::fs::write(&a, "old").unwrap();
+    let mut c = Console::open(&testbed, &["write both", "--allow", "file.read"]);
+    c.sees("- old");
+    c.sees("+ new");
+    c.prompt();
+    std::fs::remove_file(&a).unwrap();
+    c.keys("s");
+    let rest = c.sees("All done.");
+    assert!(!rest.contains("this project"), "{rest}");
+    assert_eq!(c.ends(), 0);
+    assert!(!a.exists());
+    assert_eq!(std::fs::read(testbed.dir.join("b.txt")).unwrap(), b"new");
+    let reply = sent(&seen, 2)["messages"].as_array().unwrap().last().unwrap().to_string();
+    assert!(reply.contains("changed") && reply.contains("again"), "{reply}");
+}
+
+/// `r` was the key while a session was called a run.
+#[test]
+fn both_the_new_key_and_the_old_one_answer_for_this_session() {
+    for key in ["s", "r"] {
+        let write = |path: &str| answer("", &[("file_write", json!({"path": path, "content": "x"}))]);
+        let (testbed, _) = testbed(vec![write("one.txt"), write("two.txt"), answer("Both are there.", &[])]);
+        let mut c = Console::open(&testbed, &["write two files"]);
+        let asked = c.sees("> ");
+        assert!(asked.contains("s this session   p this project   (s, p: "), "{key}: {asked}");
+        assert!(!asked.contains("this run"), "{key}: {asked}");
+        thread::sleep(Duration::from_millis(150));
+        c.keys(key);
+        c.sees("this session");
+        // The second file is not asked about.
+        let rest = c.sees("Both are there.");
+        assert!(!rest.contains("this project"), "{key}: {rest}");
+        assert_eq!(c.ends(), 0);
+        assert!(testbed.dir.join("one.txt").exists() && testbed.dir.join("two.txt").exists(), "{key}");
+
+        // In the log it is what it always was, and nothing is kept for the project.
+        let shown = testbed.call(&["show", "last"]).out;
+        assert!(shown.lines().any(|l| l.contains(" approval ") && l.contains("-> session (")), "{key}: {shown}");
+        let approvals: Vec<_> =
+            testbed.events(&run_id(&shown).unwrap()).into_iter().filter(|e| e.kind == "approval").collect();
+        assert!(approvals.len() == 1 && approvals[0].data["answer"] == "run", "{key}: {approvals:?}");
+        assert!(testbed.call(&["allowed"]).out.contains("(nothing)"), "{key}");
+    }
+}
+
+#[test]
+fn a_chat_lists_the_sessions_under_both_names() {
+    let (testbed, _) = testbed(vec![answer("Hello.", &[])]);
+    assert_eq!(testbed.call(&["say hello to me"]).code, 0);
+    let mut c = Console::open(&testbed, &[]);
+    c.prompt();
+    c.keys("/help\r");
+    let help = c.sees("Ctrl+C stops the work");
+    assert!(help.contains("/sessions ") && !help.contains("/runs"), "{help}");
+    for name in ["/sessions", "/runs"] {
+        c.prompt();
+        c.keys(&format!("{name}\r"));
+        let list = c.sees("harewire show <number>");
+        assert!(list.contains("finished") && list.contains("say hello to me"), "{name}: {list}");
+    }
     c.prompt();
     c.keys("/exit\r");
     assert_eq!(c.ends(), 0);

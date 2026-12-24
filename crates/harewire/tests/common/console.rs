@@ -84,7 +84,10 @@ impl Console {
             let mut process: PROCESS_INFORMATION = std::mem::zeroed();
             // Taken out first: of two with one name the first would count.
             let others = std::env::vars().filter(|(k, _)| !OF_THE_PERSON.iter().any(|o| k.eq_ignore_ascii_case(o)));
-            let ours = others.chain([("HAREWIRE_HOME".to_string(), testbed.home().display().to_string())]);
+            let ours = others.chain([
+                ("HAREWIRE_HOME".to_string(), testbed.home().display().to_string()),
+                ("HAREWIRE_OFFLINE".to_string(), "1".to_string()),
+            ]);
             let env = wide(&ours.map(|(k, v)| format!("{k}={v}\0")).collect::<String>());
             let made = CreateProcessW(
                 null(),

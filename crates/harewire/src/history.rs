@@ -1,4 +1,4 @@
-//! Looking back: `harewire runs`, `diff`, `undo` and `allowed`.
+//! Looking back: `harewire sessions`, `diff`, `undo` and `allowed`.
 
 use crate::compare::{self, How};
 use crate::copies::{self, Copy};
@@ -12,7 +12,7 @@ use harewire_core::contract::*;
 use harewire_core::log::{
     PROJECT, SUMMARY, State, forget_grant, numbered, read_project, state, totals, touched, undoable,
 };
-use harewire_core::run::{now_ms, undo};
+use harewire_core::run::{now_ms, undo_request};
 use serde_json::Value;
 use std::path::Path;
 
@@ -37,7 +37,7 @@ pub(crate) fn check_project(project: &Project, events: &[Event]) -> Result<(), S
         Some(dir) => dir,
         None => {
             // Old logs only name the workspace. A task may run in a subfolder of this project.
-            let workspace = first.data["task"]["workspace"].as_str().ok_or("this run has no readable workspace")?;
+            let workspace = first.data["task"]["workspace"].as_str().ok_or("this session has no readable workspace")?;
             let dir = Path::new(workspace);
             if Path::new(&place(dir)).starts_with(place(here)) {
                 return Ok(());
@@ -46,7 +46,7 @@ pub(crate) fn check_project(project: &Project, events: &[Event]) -> Result<(), S
         }
     };
     Err(format!(
-        "this run belongs to {}. This project is {}. Return to the original project or start a new run here",
+        "this session belongs to {}. This project is {}. Return to the original project or start a new session here",
         safe(&there.display().to_string()),
         here.display()
     ))
@@ -67,14 +67,14 @@ pub fn all_runs(store: &mut dyn StorePlugin) -> Result<Vec<String>, String> {
     Ok(store.runs()?.into_iter().filter(|r| r != PROJECT).collect())
 }
 
-/// `last`, a number from `harewire runs`, or the beginning of an id.
+/// `last`, a number from `harewire sessions`, or the beginning of an id.
 pub fn find_run(store: &mut dyn StorePlugin, which: &str) -> Result<String, String> {
     if store.events(which).is_ok_and(|e| !e.is_empty()) && which != PROJECT {
         return Ok(which.into());
     }
     let runs = all_runs(store)?;
     if runs.is_empty() {
-        return Err("there are no runs in this project yet".into());
+        return Err("there are no sessions in this project yet".into());
     }
     if which == "last" {
         return last_run(store, false);
@@ -87,12 +87,12 @@ pub fn find_run(store: &mut dyn StorePlugin, which: &str) -> Result<String, Stri
     let fits: Vec<_> = runs.iter().filter(|r| r.starts_with(which)).collect();
     match fits[..] {
         [one] => Ok(one.clone()),
-        [] => Err(format!("no run `{which}` in this store. `harewire runs` lists them")),
-        _ => Err(format!("`{which}` fits {} runs. Give more of the id", fits.len())),
+        [] => Err(format!("no session `{which}` in this store. `harewire sessions` lists them")),
+        _ => Err(format!("`{which}` fits {} sessions. Give more of the id", fits.len())),
     }
 }
 
-/// The run where something last happened. The tries of a comparison are nobody's last work, and `harewire runs` does
+/// The run where something last happened. The tries of a comparison are nobody's last work, and `harewire sessions` does
 /// not list them either. `work`: a run that only brought files in from a copy is not meant.
 pub fn last_run(store: &mut dyn StorePlugin, work: bool) -> Result<String, String> {
     for run in all_runs(store)? {
@@ -127,7 +127,7 @@ pub fn runs(project: &Project, most: usize, screen: &Screen) -> Result<(), Strin
     let mut store = store(project)?;
     let all = all_runs(&mut *store)?;
     if all.is_empty() {
-        println!("No runs in this project yet. Try: harewire \"what is in this folder?\"");
+        println!("No sessions in this project yet. Try: harewire \"what is in this folder?\"");
         return Ok(());
     }
     let numbers = numbered(&mut *store)?;
@@ -177,7 +177,7 @@ pub fn runs(project: &Project, most: usize, screen: &Screen) -> Result<(), Strin
             notes += &format!(" (+{} more)", requests - 1);
         }
         if let Some((parent, step)) = crate::fork::comes_from(&created) {
-            notes += &format!(" (from run {}, step {step})", number(&parent));
+            notes += &format!(" (from session {}, step {step})", number(&parent));
         } else if created["copy"].is_object() {
             notes += " (in a copy)";
         }
@@ -195,7 +195,7 @@ pub fn runs(project: &Project, most: usize, screen: &Screen) -> Result<(), Strin
         unpriced |= tokens_used > 0 && cost.is_none();
     }
     if heads.len() > most {
-        println!("     and {} older ones. `harewire runs --all` shows them", heads.len() - most);
+        println!("     and {} older ones. `harewire sessions --all` shows them", heads.len() - most);
     }
     if !tries.is_empty() {
         let (notes, tries): (Vec<_>, Vec<_>) =
@@ -204,7 +204,7 @@ pub fn runs(project: &Project, most: usize, screen: &Screen) -> Result<(), Strin
             println!("     and {} tries in comparisons: `harewire compare`", tries.len());
         }
         if !notes.is_empty() {
-            println!("     and {} runs that wrote notes for practice: `harewire practice`", notes.len());
+            println!("     and {} sessions that wrote notes for practice: `harewire practice`", notes.len());
         }
     }
     if used > 0 {
@@ -246,7 +246,7 @@ pub fn show_changes(project: &Project, run: &str, screen: &Screen) -> Result<(),
     }
     let Some(t) = touched(&events).into_iter().rfind(|t| !t.changes.is_empty() || !t.unsure.is_empty()) else {
         if state(run, &events) == State::CutOff {
-            println!("The run stopped before it finished. Check the files before using `harewire undo`.");
+            println!("The session stopped before it finished. Check the files before using `harewire undo`.");
         } else {
             println!("No files were changed.");
         }
@@ -300,6 +300,15 @@ fn show_files(changes: &[Change], snapshot: &mut dyn SnapshotPlugin, screen: &Sc
 }
 
 pub fn take_back(project: &Project, run: &str, unsure: bool) -> Result<String, String> {
+    take_back_request(project, run, None, unsure)
+}
+
+pub(crate) fn take_back_request(
+    project: &Project,
+    run: &str,
+    request: Option<u64>,
+    unsure: bool,
+) -> Result<String, String> {
     let mut store = store(project)?;
     // Whatever comes of it, say which work it is about.
     let events = store.events(run)?;
@@ -308,7 +317,7 @@ pub fn take_back(project: &Project, run: &str, unsure: bool) -> Result<String, S
     let number = numbered(&mut *store).ok().and_then(|all| all.iter().position(|r| r == run));
     let name = number.map_or_else(|| run.to_string(), |n| (n + 1).to_string());
     let about = |goal: &str| format!("{name} \"{}\"", first_words(&in_one_line(goal), 50));
-    let t = undo(&mut *store, &mut *snapshot, run, unsure).map_err(|e| {
+    let t = undo_request(&mut *store, &mut *snapshot, run, request, unsure).map_err(|e| {
         let events = store.events(run).unwrap_or_default();
         let goal = undoable(&events).map_or_else(|| asked(&events), |t| t.asked);
         format!("{}: {e}", about(&goal))

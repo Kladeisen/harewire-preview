@@ -1,0 +1,514 @@
+/* The talk: your words on the right in a bubble, the work in small quiet lines, the answer as plain text. */
+.talk {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 58px 0 26px;
+  /* The same room on both sides, so that the column and the message box stand exactly under each other. */
+  scrollbar-gutter: stable both-edges;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(
+    transparent 0,
+    transparent 14px,
+    #000 62px,
+    #000 calc(100% - 22px),
+    transparent
+  );
+}
+.items > .item,
+.earlier {
+  width: min(var(--col), 100% - 28px);
+  margin-inline: auto;
+}
+.earlier {
+  justify-content: center;
+  margin-bottom: 6px;
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+.earlier:not([hidden]) {
+  display: flex;
+}
+
+/* ---- your words ---- */
+.you {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 20px 0 21px;
+}
+.you p {
+  order: -1;
+  max-width: 82%;
+  padding: 8px 13px 9px;
+  border: 1px solid var(--line);
+  border-radius: 12px 12px 4px 12px;
+  background: rgb(var(--sheet) / var(--glass));
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.you small {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--soft);
+}
+.you .who {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.you:hover .who {
+  opacity: 1;
+}
+
+/* ---- the answer ---- */
+.say {
+  padding: 7px 0;
+  overflow-wrap: anywhere;
+}
+.act + .say,
+.say + .act {
+  margin-top: 7px;
+}
+.say > * + * {
+  margin-top: 9px;
+}
+.say :is(h3, h4, h5, h6) {
+  margin-top: 16px;
+  font: 600 1rem/1.4 var(--body);
+}
+.say h3 {
+  font-size: 1.0938rem;
+}
+.say :is(h5, h6) {
+  font-size: 0.9375rem;
+}
+.say > :first-child {
+  margin-top: 0;
+}
+.say :is(ul, ol) {
+  padding-left: 1.55em;
+  list-style: disc;
+}
+.say ol {
+  list-style: decimal;
+}
+.say ul ul {
+  list-style: circle;
+}
+.say li {
+  padding-left: 0.15em;
+}
+.say li::marker {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.say li + li {
+  margin-top: 3px;
+}
+.say .wide > li + li,
+.say li > :is(p, .code, .scroll, blockquote) + *,
+.say li > :is(.code, .scroll, blockquote) {
+  margin-top: 8px;
+}
+.say li > :is(ul, ol) {
+  margin-top: 3px;
+}
+.say blockquote {
+  padding: 1px 0 1px 13px;
+  border-left: 2px solid var(--line);
+  color: var(--soft);
+}
+.say blockquote > * + * {
+  margin-top: 8px;
+}
+.say hr {
+  height: 1px;
+  margin: 15px 0;
+  border: 0;
+  background: var(--line);
+}
+.say :not(pre) > code {
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--fill);
+}
+.say a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--soft);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.say a:hover {
+  text-decoration-color: currentColor;
+}
+.say a .label + .to {
+  display: inline-block;
+  max-width: 100%;
+}
+.say a:has(.label) {
+  text-decoration: none;
+}
+.say a .label {
+  text-decoration: underline;
+  text-decoration-color: var(--soft);
+  text-decoration-thickness: 1px;
+}
+.say a .to {
+  color: var(--soft);
+  font-size: 0.8438rem;
+}
+.code {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgb(var(--sheet) / var(--glass));
+}
+.code > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 27px;
+  padding: 4px 6px 0 13px;
+  color: var(--soft);
+  font-size: 0.75rem;
+}
+.code pre {
+  max-height: 480px;
+  overflow: auto;
+  padding: 3px 13px 10px;
+  line-height: 1.5;
+  scrollbar-width: thin;
+}
+.scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.say table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+.say :is(th, td) {
+  min-width: 3em;
+  max-width: 26em;
+  padding: 5px 18px 5px 0;
+  text-align: left;
+  vertical-align: top;
+}
+.say th {
+  color: var(--soft);
+  font-weight: 400;
+  font-size: 0.8438rem;
+}
+.say td {
+  border-top: 1px solid var(--line);
+}
+.say [data-side="right"] {
+  text-align: right;
+}
+.say [data-side="center"] {
+  text-align: center;
+}
+/* While it is written, a lamp stands behind the last word. */
+.writes > :is(p, h3, h4, h5, h6):last-child::after,
+.writes > :is(ul, ol):last-child > li:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background: var(--lamp);
+}
+
+/* ---- the work, one line for each thing ---- */
+.act summary {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-left: -4px;
+  padding: 2px 6px 2px 2px;
+  border-radius: 5px;
+  color: var(--soft);
+  font-size: 0.8125rem;
+  list-style: none;
+  cursor: pointer;
+}
+.act summary::-webkit-details-marker {
+  display: none;
+}
+.act summary::before {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: 5px;
+  height: 5px;
+  margin: 0 3px 0 4px;
+  border: solid currentColor;
+  border-width: 0 1.4px 1.4px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.12s;
+}
+.act details[open] > summary::before {
+  transform: rotate(45deg);
+}
+.act summary > span {
+  flex: none;
+}
+.act summary b {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.act summary :is(i, em) {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.act summary i {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.act summary b + i {
+  flex: 0 1 auto;
+  max-width: 62%;
+}
+.act summary:hover {
+  background: var(--hover);
+}
+.act summary:hover b,
+.act details[open] > summary b,
+.runs-now summary b {
+  color: var(--ink);
+}
+.act.runs-now summary b::after {
+  content: " …";
+}
+.checked {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.checked .mark {
+  align-self: center;
+}
+.inside {
+  margin: 4px 0 9px 15px;
+}
+.inside > p {
+  margin-bottom: 5px;
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+.inside > p.warm,
+.inside > p.missing {
+  color: var(--warm);
+}
+.inside > * + * {
+  margin-top: 6px;
+}
+.inside pre,
+.arg pre,
+.exact pre {
+  max-height: 260px;
+  overflow: auto;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgb(var(--sheet) / var(--glass));
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  white-space: pre;
+  scrollbar-width: thin;
+}
+.row-of-text {
+  display: block;
+  min-height: 1.5em;
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+.arg {
+  font-size: 0.8438rem;
+}
+.arg b {
+  font: 600 0.8125rem/1.5 var(--mono);
+}
+.arg pre {
+  margin-top: 3px;
+}
+
+/* ---- a change, line by line ---- */
+.lines {
+  max-height: 340px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgb(var(--sheet) / var(--glass));
+  font: 0.8125rem/1.6 var(--mono);
+  scrollbar-width: thin;
+}
+.lines > div {
+  min-width: max-content;
+}
+.lines p {
+  display: grid;
+  grid-template-columns: 3.2em 1.5em auto;
+  justify-content: start;
+  padding-right: 12px;
+  white-space: pre;
+}
+.lines p > :first-child {
+  padding-right: 8px;
+  color: var(--soft);
+  text-align: right;
+}
+.lines .in {
+  background: var(--plus);
+}
+.lines .out {
+  background: var(--minus);
+}
+.lines .in b {
+  color: var(--good);
+}
+.lines .out b {
+  color: var(--bad);
+}
+.lines .gap {
+  background: var(--fill);
+  color: var(--soft);
+}
+/* In a question no line goes on where nobody sees it. */
+.lines.whole > div {
+  min-width: 0;
+}
+.lines.whole p {
+  grid-template-columns: 3.2em 1.5em minmax(0, 1fr);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 9px;
+  padding-bottom: 5px;
+  font-size: 0.875rem;
+}
+.path em {
+  color: var(--soft);
+  font-style: normal;
+}
+.file + .file {
+  margin-top: 12px;
+}
+.plus {
+  color: var(--good);
+}
+.minus {
+  color: var(--bad);
+}
+.plus,
+.minus {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- notes, and the end ---- */
+.note {
+  display: flex;
+  margin-block: 9px;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgb(var(--sheet) / var(--glass));
+  font-size: 0.875rem;
+}
+.note > * {
+  min-width: 0;
+}
+.note p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.note p + p {
+  margin-top: 3px;
+  color: var(--soft);
+}
+.note .next {
+  padding: 8px 0 1px;
+}
+.warm-side {
+  border-left: 3px solid var(--lamp);
+}
+.bad-side {
+  border-left: 3px solid var(--bad);
+}
+.went-on {
+  padding: 8px 0 4px;
+}
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  margin-top: 12px;
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+.end b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.end .sum {
+  font-variant-numeric: tabular-nums;
+}
+.end .quiet {
+  margin: 0;
+  color: var(--ink);
+  font-size: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--soft);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  padding: 9px 0 4px;
+}
+.loading,
+.broken {
+  position: absolute;
+  top: 40%;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+.broken {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 0 24px;
+}
+.newest {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.newest .push {
+  border-radius: 99px;
+  background: var(--solid);
+  font-size: 0.8125rem;
+  pointer-events: auto;
+}

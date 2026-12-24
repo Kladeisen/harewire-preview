@@ -112,7 +112,7 @@ pub fn own_home() {
 }
 
 /// What somebody who runs the tests can have set for their own harewire. No test may go by it.
-pub const OF_THE_PERSON: [&str; 2] = ["HAREWIRE_HOME", "HAREWIRE_COPIES_GB"];
+pub const OF_THE_PERSON: [&str; 3] = ["HAREWIRE_HOME", "HAREWIRE_COPIES_GB", "HAREWIRE_OFFLINE"];
 
 impl Testbed {
     pub fn new(name: &str) -> Testbed {
@@ -166,6 +166,9 @@ impl Testbed {
         let mut c = Command::new(EXE);
         OF_THE_PERSON.iter().for_each(|name| _ = c.env_remove(name));
         c.env("HAREWIRE_HOME", self.home());
+        if args.first() == Some(&"app") {
+            c.env("HAREWIRE_OFFLINE", "1");
+        }
         c.args(args).current_dir(&self.dir).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
         c
     }

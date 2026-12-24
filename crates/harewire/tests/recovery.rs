@@ -316,7 +316,7 @@ fn saying_the_same_undo_twice_never_takes_back_other_work() {
     for (name, run) in [("1", &fix), ("2", &notes), (&fix[..], &fix), (&notes[..], &notes), ("last", &fix)] {
         assert_eq!(&find_run(&mut *t.store, name).unwrap(), run, "{name}");
     }
-    assert_eq!(find_run(&mut *t.store, "told").unwrap_err(), "`told` fits 2 runs. Give more of the id");
+    assert_eq!(find_run(&mut *t.store, "told").unwrap_err(), "`told` fits 2 sessions. Give more of the id");
     for name in ["0", "3", "project"] {
         assert!(find_run(&mut *t.store, name).is_err(), "{name}");
     }
