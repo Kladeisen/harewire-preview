@@ -68,7 +68,7 @@ export async function start({
   let connections = 0; // how often somebody began to listen
 
   const state = {
-    version: "0.2.0",
+    version: "0.2.1",
     folder: "C:\\work\\vintervik",
     name: "vintervik",
     person: true,

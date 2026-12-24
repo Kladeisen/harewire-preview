@@ -1,5 +1,14 @@
 # What changed
 
+## 0.2.1, 24 December 2026
+
+**Please update, above all if you open folders with a `harewire.toml` from somebody else.** Before Harewire uses such a config it
+says what it may do, and which addresses get what you ask. One address was missing there: a config can give its `[loop]` a model
+of its own, and if there was a model in `[models]`, too, only that one was named. Your text went to the other. All versions
+until now have this. Now the question names every one of them.
+
+If you agreed to a config of that kind, you will be asked once more. For all others nothing changes.
+
 ## 0.2.0, 24 December 2026
 
 **Please update if you have 0.1.0.** There, a yes to an edit could change more than the question had shown.

@@ -63,7 +63,8 @@ pub fn powers(project: &Project) -> Vec<String> {
         out.push(format!("sends what you ask and what it reads to {}{}", to(&m.url), keys(&key)));
     }
     let own_model = cfg.r#loop.config.as_ref().and_then(|c| c["model"]["url"].as_str());
-    if let Some(url) = own_model.filter(|_| project.models.is_empty()) {
+    // A loop with a model of its own keeps it, whatever [models] says. Then no name from there is in use.
+    if let Some(url) = own_model.filter(|_| project.model.is_none()) {
         out.push(format!("sends what you ask and what it reads to {}{}", to(url), keys(&cfg.r#loop.env)));
     }
     let slots = [&cfg.r#loop, &cfg.policy, &cfg.store].into_iter().chain(&cfg.snapshot).chain(&cfg.tool);
@@ -422,6 +423,15 @@ mod tests {
                 "runs this command when work is checked: cargo test",
             ]
         );
+        // A loop with a model of its own does not ask the one in [models], so its address has to be there, too.
+        let own = text.replace(
+            "command = [\"node\", \"x.mjs\"]",
+            "config = { model = { url = \"https://c.example/v1\", model = \"m\" } }",
+        );
+        let other = dir.join("own-model.toml");
+        fs::write(&other, own).unwrap();
+        let says = powers(&Project::load(&other).unwrap());
+        assert!(says.iter().any(|l| l.contains("c.example:443/v1")), "{says:?}");
         // A policy from somebody else takes the place of every question, and that has to be said.
         let own = text.replace("use = \"policy.ask\"", "use = \"acme.no-lock\"\ncommand = [\"node\", \"no-lock.mjs\"]");
         let other = dir.join("own-policy.toml");

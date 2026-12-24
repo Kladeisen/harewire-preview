@@ -18,7 +18,7 @@ a mature tool is the safer choice.
 
 **[Try your first job](TRY-IT.md)** in Windows PowerShell 5.1. The walkthrough
 works with your own model or a fixed script. [Tell me how it went](FEEDBACK.md).
-If you have 0.1.0, please update. [What changed](CHANGES.md) says why.
+If you have an older version, please update. [What changed](CHANGES.md) says why.
 
 ## Before you start
 
